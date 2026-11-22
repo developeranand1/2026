@@ -19,19 +19,56 @@
         <span class="pulse-ring" *ngIf="!isChatOpen"></span>
     </button>
 
-    <!-- Call Support Helpline -->
-    <a href="tel:+918126137013" class="support-btn call-btn shadow-lg" title="कॉल हेल्पलाइन: +91 8126137013">
+    <!-- Call Support Helpline Hub (Toggles 3 lines menu) -->
+    <button type="button" class="support-btn call-btn shadow-lg" (click)="toggleHelplineMenu()" title="हेल्पलाइन कॉल (3 Lines)">
         <i class="bi bi-telephone-fill"></i>
-        <span class="btn-tooltip">कॉल हेल्पलाइन (Call)</span>
-    </a>
+        <span class="btn-tooltip">3 हेल्पलाइन कॉल (Call)</span>
+    </button>
 
     <!-- WhatsApp Support Button -->
-    <a href="https://wa.me/918126137013?text=Namaste%20KrisiMarg%20Team,%20I%20need%20assistance%20with%20mandi%20rates%20and%20produce%20selling."
+    <a href="https://wa.me/918840140844?text=Namaste%20KrisiMarg%20Team,%20I%20need%20assistance%20with%20crop%20rates%20and%20selling."
         target="_blank" rel="noopener noreferrer" class="support-btn whatsapp-btn shadow-lg" title="WhatsApp सहायता">
         <i class="bi bi-whatsapp"></i>
         <span class="btn-tooltip">WhatsApp सहायता</span>
     </a>
 </div>
+
+<!-- Floating 3 Helpline Lines Popup Modal/Menu -->
+@if (isHelplineMenuOpen) {
+<div class="floating-helpline-card shadow-2xl rounded-4 p-3 bg-white border animate-scale-up">
+    <div class="d-flex align-items-center justify-content-between pb-2 mb-2 border-bottom">
+        <div class="d-flex align-items-center gap-2">
+            <span class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
+                <i class="bi bi-headset fs-6"></i>
+            </span>
+            <strong class="text-dark small">24×7 किसान सहायता लाइनें</strong>
+        </div>
+        <button type="button" class="btn btn-sm btn-light rounded-circle p-1" (click)="closeHelplineMenu()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <div class="d-flex flex-column gap-2">
+        @for (line of supportLines; track line.phone) {
+        <div class="p-2 rounded-3 bg-light border d-flex align-items-center justify-content-between">
+            <div>
+                <small class="text-muted d-block lh-1" style="font-size: 10px;">{{ line.label }}</small>
+                <strong class="text-dark small">{{ line.phone }}</strong>
+            </div>
+            <div class="d-flex gap-1">
+                <a [href]="'tel:' + line.tel" class="btn btn-sm btn-outline-success rounded-pill px-2 py-1" title="Call">
+                    <i class="bi bi-telephone-fill"></i>
+                </a>
+                <a [href]="'https://wa.me/' + line.raw + '?text=Namaste,%20I%20need%20assistance%20on%20KrisiMarg.'" target="_blank"
+                    class="btn btn-sm btn-success rounded-pill px-2 py-1 shadow-xs" title="WhatsApp">
+                    <i class="bi bi-whatsapp"></i>
+                </a>
+            </div>
+        </div>
+        }
+    </div>
+</div>
+}
 
 <!-- Interactive Live Kisan Chat Drawer / Popup -->
 <div class="live-chat-drawer shadow-2xl rounded-4" *ngIf="isChatOpen">
@@ -44,7 +81,7 @@
             <div>
                 <strong class="d-block lh-1 text-white fs-6">KrisiMarg किसान मित्र</strong>
                 <small class="text-white-75 d-flex align-items-center gap-1" style="font-size: 11px;">
-                    <span class="online-indicator"></span> 24×7 लाइव कृषि सहायता
+                    <span class="online-indicator"></span> 3 हेल्पलाइन लाइनें 24×7 सक्रिय
                 </small>
             </div>
         </div>
@@ -59,6 +96,30 @@
         <div class="chat-bubble-wrap mb-2 d-flex flex-column" [class.user-align]="msg.sender === 'user'">
             <div class="chat-bubble p-2 rounded-3" [ngClass]="msg.sender === 'user' ? 'user-msg' : 'bot-msg'">
                 <p class="mb-1 text-break fs-7">{{ msg.text }}</p>
+
+                <!-- 3 Support Lines Embedded in Chat -->
+                @if (msg.showHelplineLines) {
+                <div class="mt-2 pt-2 border-top border-black border-opacity-10 d-flex flex-column gap-1.5">
+                    @for (line of supportLines; track line.phone) {
+                    <div class="p-1.5 rounded-2 bg-white border d-flex align-items-center justify-content-between shadow-xs">
+                        <div class="text-start lh-1">
+                            <small class="text-muted d-block" style="font-size: 9.5px;">{{ line.label }}</small>
+                            <strong class="text-dark" style="font-size: 11px;">{{ line.phone }}</strong>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <a [href]="'tel:' + line.tel" class="btn btn-xs btn-outline-success rounded-pill px-2 py-0 fw-bold" style="font-size: 10px;">
+                                <i class="bi bi-telephone-fill"></i> Call
+                            </a>
+                            <a [href]="'https://wa.me/' + line.raw + '?text=Namaste,%20I%20need%20help%20on%20KrisiMarg.'" target="_blank"
+                                class="btn btn-xs btn-success rounded-pill px-2 py-0 fw-bold shadow-xs" style="font-size: 10px;">
+                                <i class="bi bi-whatsapp"></i> WA
+                            </a>
+                        </div>
+                    </div>
+                    }
+                </div>
+                }
+
                 @if (msg.actionLink) {
                 <div class="mt-2 pt-1 border-top border-black border-opacity-10">
                     <a [href]="msg.actionLink" class="btn btn-sm btn-success rounded-pill px-3 py-1 fw-bold fs-8 d-inline-flex align-items-center gap-1">

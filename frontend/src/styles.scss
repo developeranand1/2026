@@ -56,11 +56,21 @@ body {
 }
 
 /* Typography Hierarchy */
-h1, h2, h3, h4, h5, h6,
-.h1, .h2, .h3, .h4, .h5, .h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
   font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
   font-weight: 700;
-  color: var(--gb-text-dark);
+  // color: var(--gb-text-dark);
   letter-spacing: -0.02em;
 }
 
@@ -76,10 +86,10 @@ h1, h2, h3, h4, h5, h6,
 
 .card-compact {
   padding: 12px !important;
-  border-radius: var(--gb-radius) !important;
-  border: 1px solid var(--gb-border);
+  // border-radius: var(--gb-radius) !important;
+  // border: 1px solid var(--gb-border);
   background: #ffffff;
-  box-shadow: var(--gb-shadow-xs);
+  // box-shadow: var(--gb-shadow-xs);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 

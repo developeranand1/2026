@@ -118,6 +118,19 @@
   }
 }
 
+/* Floating 3 Helpline Lines Popup Menu */
+.floating-helpline-card {
+  position: fixed;
+  bottom: 84px;
+  right: 24px;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  z-index: 1055;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
+  border: 1px solid #e2e8f0;
+  animation: scaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 /* Live Chat Drawer */
 .live-chat-drawer {
   position: fixed;

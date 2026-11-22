@@ -14,6 +14,7 @@ interface ChatMessage {
   time: string;
   actionLink?: string;
   actionText?: string;
+  showHelplineLines?: boolean;
 }
 
 @Component({
@@ -29,18 +30,28 @@ export class AppComponent implements OnInit {
 
   showFooter = true;
   isChatOpen = false;
+  isHelplineMenuOpen = false;
   userInput = '';
+
+  // All 3 Official Support Lines
+  readonly supportLines = [
+    { label: 'किसान सहायता (Line 1)', phone: '+91 8840140844', raw: '918840140844', tel: '+918840140844', role: 'Crop & Dairy Advisory' },
+    { label: 'मंडी व्यापार सहायता (Line 2)', phone: '+91 7219159731', raw: '917219159731', tel: '+917219159731', role: 'Mandi Rates & Weighment' },
+    { label: 'कस्टमर केयर / हेड ऑफिस (Line 3)', phone: '+91 8126137013', raw: '918126137013', tel: '+918126137013', role: 'General & Escrow Support' }
+  ];
 
   messages: ChatMessage[] = [
     {
       id: '1',
       sender: 'bot',
-      text: 'नमस्ते किसान भाई! 🙏 KrisiMarg कृषि सहायता केंद्र में आपका स्वागत है। हम आपकी क्या सहायता कर सकते हैं?',
-      time: 'Just now'
+      text: 'नमस्ते किसान भाई! 🙏 KrisiMarg 24×7 सहायता केंद्र में आपका स्वागत है। आप हमारे किसी भी हेल्पलाइन नंबर पर कॉल या WhatsApp कर सकते हैं।',
+      time: 'Just now',
+      showHelplineLines: true
     }
   ];
 
   quickTopics = [
+    { label: '📞 हेल्पलाइन नंबर (3 Lines)', query: 'helpline' },
     { label: '📊 आज का मंडी भाव', query: 'mandi_rates' },
     { label: '🌾 फसल कैसे बेचें?', query: 'sell_crop' },
     { label: '🗺️ निकटतम केंद्र दिशानिर्देश', query: 'directions' },
@@ -69,10 +80,21 @@ export class AppComponent implements OnInit {
 
   toggleChat(): void {
     this.isChatOpen = !this.isChatOpen;
+    if (this.isChatOpen) {
+      this.isHelplineMenuOpen = false;
+    }
   }
 
   closeChat(): void {
     this.isChatOpen = false;
+  }
+
+  toggleHelplineMenu(): void {
+    this.isHelplineMenuOpen = !this.isHelplineMenuOpen;
+  }
+
+  closeHelplineMenu(): void {
+    this.isHelplineMenuOpen = false;
   }
 
   handleQuickTopic(topic: { label: string; query: string }): void {
@@ -95,7 +117,6 @@ export class AppComponent implements OnInit {
       time
     });
 
-    // Provide instant intelligent automated answer
     setTimeout(() => {
       this.generateBotReply(queryType || text);
     }, 450);
@@ -108,13 +129,20 @@ export class AppComponent implements OnInit {
     let botResponse: ChatMessage = {
       id: (Date.now() + 1).toString(),
       sender: 'bot',
-      text: 'आपकी सहायता के लिए हमारे कृषि प्रतिनिधि सदैव तत्पर हैं। आप हमसे सीधे WhatsApp या फ़ोन पर भी संपर्क कर सकते हैं।',
+      text: 'आपकी सहायता के लिए हमारी 3 आधिकारिक हेल्पलाइन लाइनें सक्रिय हैं। आप किसी भी नंबर पर तुरंत कॉल या WhatsApp कर सकते हैं:',
       time,
-      actionLink: 'https://wa.me/918126137013',
-      actionText: 'WhatsApp पर बात करें'
+      showHelplineLines: true
     };
 
-    if (q.includes('mandi') || q.includes('भाव') || q.includes('rate')) {
+    if (q.includes('helpline') || q.includes('कॉल') || q.includes('call') || q.includes('number') || q.includes('नंबर') || q.includes('support')) {
+      botResponse = {
+        id: (Date.now() + 1).toString(),
+        sender: 'bot',
+        text: 'हमारी 3 समर्पित सहायता लाइनें 24×7 उपलब्ध हैं। नीचे दिए गए बटनों से तुरंत कॉल या WhatsApp करें:',
+        time,
+        showHelplineLines: true
+      };
+    } else if (q.includes('mandi') || q.includes('भाव') || q.includes('rate')) {
       botResponse = {
         id: (Date.now() + 1).toString(),
         sender: 'bot',
@@ -145,10 +173,9 @@ export class AppComponent implements OnInit {
       botResponse = {
         id: (Date.now() + 1).toString(),
         sender: 'bot',
-        text: 'KrisiMarg पर सभी भुगतान 100% सुरक्षित हैं (UPI, NetBanking, Cards, KCC)। फसल विक्रय का पैसा 24 घंटे में सीधे किसान के बैंक खाते (DBT) में अंतरित होता है।',
+        text: 'KrisiMarg पर सभी भुगतान 100% सुरक्षित हैं (UPI, NetBanking, Cards, KCC)। फसल विक्रय का पैसा 24 घंटे में सीधे किसान के बैंक खाते (DBT) में अंतरित होता है। हेल्पलाइन पर तुरंत संपर्क करें:',
         time,
-        actionLink: 'tel:+918126137013',
-        actionText: 'हेल्पलाइन पर बात करें (+91 8126137013)'
+        showHelplineLines: true
       };
     } else if (q.includes('app') || q.includes('ऐप') || q.includes('download')) {
       botResponse = {
