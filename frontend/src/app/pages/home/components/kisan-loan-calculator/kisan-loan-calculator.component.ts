@@ -190,10 +190,10 @@ export class KisanLoanCalculatorComponent implements OnInit {
             KisanMarg कृषि विशेषज्ञ आपको KCC नवीनीकरण, कम ब्याज दर एवं सरकारी सब्सिडी के लिए मार्गदर्शन करेंगे।
           </p>
           <div class="d-grid gap-2">
-            <a href="https://wa.me/919876543210?text=${text}" target="_blank" class="btn btn-success py-2.5 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm">
+            <a href="https://wa.me/919876543210?text=${text}" target="_blank" class="btn btn-success py-2 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm">
               <i class="bi bi-whatsapp fs-5"></i> व्हाट्सएप पर ऋण सहायता प्राप्त करें
             </a>
-            <a href="tel:+919876543210" class="btn btn-outline-success py-2.5 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2">
+            <a href="tel:+919876543210" class="btn btn-outline-success py-2 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2">
               <i class="bi bi-telephone-fill"></i> किसान हेल्पलाइन: +91 98765 43210
             </a>
           </div>

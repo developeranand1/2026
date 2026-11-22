@@ -1,22 +1,22 @@
 <section id="home" class="hero-section" (mouseenter)="stopAutoPlay()" (mouseleave)="startAutoPlay()">
-    <div class="hero-pattern"></div>
-    <div class="hero-glow-1"></div>
-    <div class="hero-glow-2"></div>
+    <div class="hero-ambient-mesh"></div>
+    <div class="hero-glow-green"></div>
+    <div class="hero-glow-gold"></div>
 
     <!-- Live Mandi Rate Top Ticker Bar -->
     <div class="mandi-ticker-bar">
         <div class="container d-flex align-items-center justify-content-between text-nowrap overflow-hidden">
             <div class="ticker-label me-3 d-flex align-items-center gap-2">
                 <span class="pulse-dot"></span>
-                <strong>🇮🇳 LIVE MANDI BHAV:</strong>
+                <strong>🇮🇳 LIVE MANDI & FARM PRODUCE:</strong>
             </div>
 
             <div class="ticker-items d-flex align-items-center gap-3 gap-md-4 overflow-auto py-1">
+                <span><i class="bi bi-droplet-fill text-warning me-1"></i> शुद्ध देसी दूध: <strong>₹58/Ltr</strong> <small class="text-success fw-bold">ताज़ा सुबह</small></span>
+                <span><i class="bi bi-egg-fill text-warning me-1"></i> ताज़ा दही: <strong>₹70/kg</strong> <small class="text-success fw-bold">गाढ़ा व शुद्ध</small></span>
+                <span><i class="bi bi-basket2-fill text-warning me-1"></i> हरी सब्जियां: <strong>₹199 कॉम्बो</strong> <small class="text-success fw-bold">खेत से तोड़ी</small></span>
                 <span><i class="bi bi-flower1 text-warning me-1"></i> गेहूँ (Wheat): <strong>₹2,425/qtl</strong> <small class="text-success fw-bold">▲ +2.4%</small></span>
-                <span><i class="bi bi-tag-fill text-warning me-1"></i> धान (Paddy): <strong>₹2,320/qtl</strong> <small class="text-success fw-bold">▲ +1.9%</small></span>
                 <span><i class="bi bi-flower2 text-warning me-1"></i> सरसों (Mustard): <strong>₹5,650/qtl</strong> <small class="text-success fw-bold">▲ +3.2%</small></span>
-                <span><i class="bi bi-box-seam text-warning me-1"></i> मक्का (Maize): <strong>₹2,050/qtl</strong> <small class="text-success fw-bold">▲ +1.1%</small></span>
-                <span><i class="bi bi-basket2 text-warning me-1"></i> सोयाबीन (Soybean): <strong>₹4,890/qtl</strong> <small class="text-danger fw-bold">▼ -0.4%</small></span>
             </div>
 
             <a routerLink="/mandi-rates" class="ticker-link d-none d-lg-inline-flex ms-3 align-items-center gap-1">
@@ -27,7 +27,7 @@
     </div>
 
     <!-- Main Hero Container -->
-    <div class="container position-relative py-3 py-md-4 py-lg-5">
+    <div class="container position-relative py-4 py-lg-5">
         <div class="row align-items-center g-4 g-lg-5">
 
             <!-- Left Text Content -->
@@ -38,7 +38,7 @@
 
                     <!-- Official India's #1 National Badge -->
                     <div class="hero-top-badge-wrapper mb-3">
-                        <span class="hero-badge d-inline-flex align-items-center gap-2 shadow-sm">
+                        <span class="hero-top-badge d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill shadow-sm">
                             <span class="badge-flag-icon">🇮🇳</span>
                             <span class="badge-text fw-bold">{{ slide.badgeText }}</span>
                             <i class="bi bi-patch-check-fill text-warning ms-1"></i>
@@ -48,7 +48,7 @@
                     <!-- Hero Main Title -->
                     <h1 class="hero-title fw-bold">
                         {{ slide.titlePrefix }}
-                        <span class="highlight-text d-block">{{ slide.titleHighlight }}</span>
+                        <span class="highlight-gradient d-block">{{ slide.titleHighlight }}</span>
                     </h1>
 
                     <!-- Hero Description -->
@@ -56,15 +56,32 @@
                         {{ slide.description }}
                     </p>
 
-                    <!-- Search Input Box & Quick Crop Tags -->
-                    <div class="search-box-wrapper mt-3 mt-md-4">
+                    <!-- Quick Farm-Fresh Product Capsules Bar -->
+                    <div class="farm-quick-capsules d-flex flex-wrap gap-2 mb-3">
+                        @for (item of farmFreshItems; track item.title) {
+                        <button type="button" class="capsule-btn d-inline-flex align-items-center gap-2 p-2 rounded-3 border" 
+                            (click)="openQuickOrderModal(item.query)">
+                            <span class="capsule-icon rounded-circle d-flex align-items-center justify-content-center">
+                                <i class="bi {{ item.icon }} {{ item.color }}"></i>
+                            </span>
+                            <div class="text-start">
+                                <strong class="d-block text-white small lh-1">{{ item.title }}</strong>
+                                <small class="text-warning fw-bold" style="font-size: 11px;">{{ item.price }}</small>
+                            </div>
+                            <i class="bi bi-chevron-right text-white-50 ms-1" style="font-size: 10px;"></i>
+                        </button>
+                        }
+                    </div>
+
+                    <!-- Search Input Box & Quick Produce Tags -->
+                    <div class="search-box-wrapper mt-3">
                         <div class="search-box shadow-lg">
                             <i class="bi bi-search search-icon text-success"></i>
 
                             <input 
                                 #searchInput 
                                 type="search" 
-                                placeholder="फसल, मंडी भाव, जैविक सब्जियां या केंद्र खोजें..."
+                                placeholder="दूध, दही, ताज़ा सब्जियां, मंडी भाव या फसल खोजें..."
                                 (keyup.enter)="searchProduct(searchInput.value)">
 
                             <button type="button" class="btn-search d-flex align-items-center gap-1" (click)="searchProduct(searchInput.value)">
@@ -73,13 +90,13 @@
                             </button>
                         </div>
 
-                        <!-- Quick Category/Crop Chips -->
+                        <!-- Quick Category/Produce Chips -->
                         <div class="quick-tags d-flex flex-wrap align-items-center gap-2 mt-2 pt-1">
                             <span class="quick-tags-label text-warning fw-semibold fs-8 d-none d-sm-inline">
-                                <i class="bi bi-lightning-charge-fill me-0.5"></i> लोकप्रिय:
+                                <i class="bi bi-lightning-charge-fill me-1"></i> लोकप्रिय:
                             </span>
                             @for (tag of quickTags; track tag.label) {
-                            <button type="button" class="tag-chip d-inline-flex align-items-center gap-1.5" (click)="applyTag(tag.query)">
+                            <button type="button" class="tag-chip d-inline-flex align-items-center gap-2" (click)="applyTag(tag.query)">
                                 <i class="bi {{ tag.icon }} text-warning"></i>
                                 <span>{{ tag.label }}</span>
                             </button>
@@ -89,13 +106,15 @@
 
                     <!-- Action Buttons -->
                     <div class="hero-actions mt-3 mt-md-4 d-flex flex-wrap align-items-center gap-2 gap-sm-3">
-                        <a [routerLink]="slide.primaryCtaLink" class="btn btn-warning btn-lg rounded-pill px-4 fw-bold shadow-md hero-primary-btn w-xs-100 d-inline-flex align-items-center justify-content-center gap-2 text-dark">
+                        <button type="button" 
+                            class="btn btn-warning btn-lg rounded-pill px-4 fw-bold shadow-md hero-primary-btn w-xs-100 d-inline-flex align-items-center justify-content-center gap-2 text-dark"
+                            (click)="handlePrimaryCta(slide)">
                             <span>{{ slide.primaryCtaText }}</span>
                             <i class="bi bi-arrow-right fs-6"></i>
-                        </a>
+                        </button>
 
                         <a [routerLink]="slide.secondaryCtaLink" class="btn btn-outline-light btn-lg rounded-pill px-4 fw-semibold hero-secondary-btn w-xs-100 d-inline-flex align-items-center justify-content-center gap-2">
-                            <i class="bi bi-geo-alt-fill text-warning"></i>
+                            <i class="bi bi-basket2-fill text-warning"></i>
                             <span>{{ slide.secondaryCtaText }}</span>
                         </a>
                     </div>
@@ -108,29 +127,29 @@
                 <div class="hero-stats-row row g-2 g-sm-3 mt-3 mt-md-4 pt-3 border-top border-white-15">
                     <div class="col-6 col-sm-3">
                         <div class="stat-pill-box text-center text-sm-start p-2 rounded-3">
-                            <strong class="stat-number text-warning d-block">50,000+</strong>
-                            <span class="stat-label text-white-75">सत्यापित किसान</span>
+                            <strong class="stat-number text-warning d-block">100% शुद्ध</strong>
+                            <span class="stat-label text-white-75">खेत से सीधे आपके घर</span>
                         </div>
                     </div>
 
                     <div class="col-6 col-sm-3">
                         <div class="stat-pill-box text-center text-sm-start p-2 rounded-3">
-                            <strong class="stat-number text-white d-block">₹150 Cr+</strong>
-                            <span class="stat-label text-white-75">पारदर्शी कृषि व्यापार</span>
+                            <strong class="stat-number text-white d-block">50,000+</strong>
+                            <span class="stat-label text-white-75">सत्यापित किसान पार्टनर</span>
                         </div>
                     </div>
 
                     <div class="col-6 col-sm-3">
                         <div class="stat-pill-box text-center text-sm-start p-2 rounded-3">
-                            <strong class="stat-number text-warning d-block">50+</strong>
-                            <span class="stat-label text-white-75">अधिकृत मंडी केंद्र</span>
+                            <strong class="stat-number text-warning d-block">0% मिलावट</strong>
+                            <span class="stat-label text-white-75">लैब टेस्टेड ताज़गी</span>
                         </div>
                     </div>
 
                     <div class="col-6 col-sm-3">
                         <div class="stat-pill-box text-center text-sm-start p-2 rounded-3">
-                            <strong class="stat-number text-success-light d-block">0% दलाली</strong>
-                            <span class="stat-label text-white-75">सीधा बैंक DBT</span>
+                            <strong class="stat-number text-success-light d-block">सुबह 7 AM</strong>
+                            <span class="stat-label text-white-75">डेली एक्सप्रेस डिलीवरी</span>
                         </div>
                     </div>
                 </div>
@@ -145,7 +164,7 @@
                     @if (i === activeSlideIndex) {
                     <div class="visual-slide-content animate-zoom-in position-relative rounded-4 overflow-hidden shadow-2xl">
                         
-                        <!-- High Quality Crop & Farmer Image -->
+                        <!-- High Quality Farm Produce Image -->
                         <img 
                             [src]="slide.image" 
                             [alt]="slide.altText" 
@@ -160,14 +179,14 @@
                                 <span>🏆</span>
                             </div>
                             <div>
-                                <strong class="d-block text-white fs-8 fw-bold">भारत का #1 कृषि पोर्टल</strong>
-                                <small class="text-warning fs-9 d-block">50K+ किसान व व्यापारी</small>
+                                <strong class="d-block text-white fs-8 fw-bold">भारत का #1 Farm-to-Home</strong>
+                                <small class="text-warning fs-9 d-block">शुद्ध दूध, दही व सब्जियां</small>
                             </div>
                         </div>
 
                         <!-- Floating Glassmorphic Pill 1: Mandi Price (Top Left) -->
                         <div class="floating-glass-pill pill-mandi shadow-sm">
-                            <i class="bi {{ slide.mandiIcon }} text-warning me-1.5 fs-6"></i>
+                            <i class="bi {{ slide.mandiIcon }} text-warning me-2 fs-6"></i>
                             <span class="fw-bold">{{ slide.mandiRatePill }}</span>
                         </div>
 
@@ -177,17 +196,17 @@
                                 <i class="bi bi-patch-check-fill"></i>
                             </div>
                             <div>
-                                <strong class="d-block text-white fs-7">100% पारदर्शी तौल</strong>
-                                <small class="text-white-75 fs-8">धर्मकांटा व पक्की रसीद</small>
+                                <strong class="d-block text-white fs-7">100% शुद्धता गारंटी</strong>
+                                <small class="text-white-75 fs-8">सीधा किसान के खेत से</small>
                             </div>
                         </div>
 
-                        <!-- Floating Glassmorphic Badge 3: Fast Settlement (Bottom Right) -->
+                        <!-- Floating Glassmorphic Badge 3: Fast Settlement / Morning Delivery (Bottom Right) -->
                         <div class="floating-glass-pill pill-fresh shadow-md d-none d-sm-flex">
                             <i class="bi bi-lightning-charge-fill text-warning fs-5 me-2"></i>
                             <div>
-                                <strong class="d-block text-white fs-7">सीधा DBT भुगतान</strong>
-                                <small class="text-white-75 fs-8">24 घंटे में खाते में</small>
+                                <strong class="d-block text-white fs-7">सुबह 7 AM डिलीवरी</strong>
+                                <small class="text-white-75 fs-8">आपके शहर में आपके द्वार</small>
                             </div>
                         </div>
 
@@ -226,6 +245,122 @@
     </div>
 </section>
 
+<!-- Direct Farm-to-Home Order Modal -->
+@if (isOrderModalOpen) {
+<div class="direct-order-modal-backdrop" (click)="closeQuickOrderModal()">
+    <div class="direct-order-card shadow-2xl rounded-4" (click)="$event.stopPropagation()">
+        
+        <!-- Modal Header -->
+        <div class="modal-head p-3 bg-success text-white d-flex align-items-center justify-content-between rounded-top-4">
+            <div class="d-flex align-items-center gap-2">
+                <span class="icon-sq bg-white text-success rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-xs" style="width: 34px; height: 34px;">
+                    <i class="bi bi-house-heart-fill fs-5"></i>
+                </span>
+                <div>
+                    <h6 class="fw-bold mb-0 text-white">खेत से सीधा घर — ताज़ा ऑर्डर बुक करें</h6>
+                    <small class="text-white-75" style="font-size: 11px;">100% शुद्ध • बिना मिलावट • कल सुबह डिलीवरी</small>
+                </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-link text-white p-0 border-0" (click)="closeQuickOrderModal()" aria-label="Close">
+                <i class="bi bi-x-lg fs-5"></i>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-3 overflow-auto" style="max-height: 70vh;">
+            <!-- Select Item -->
+            <label class="form-label small fw-bold text-dark mb-2">ताज़ा उत्पाद चुनें (Select Fresh Product):</label>
+            <div class="row g-2 mb-3">
+                @for (prod of orderProducts; track prod.name) {
+                <div class="col-6">
+                    <button type="button" 
+                        class="prod-choice-btn w-100 p-2 text-start rounded-3 border d-flex align-items-center justify-content-between"
+                        [class.active]="selectedProduct === prod.name"
+                        (click)="selectedProduct = prod.name">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi {{ prod.icon }} text-success fs-5"></i>
+                            <div class="overflow-hidden">
+                                <strong class="d-block text-dark small text-truncate">{{ prod.name.split(' (')[0] }}</strong>
+                                <small class="text-success fw-bold" style="font-size: 11px;">₹{{ prod.price }} / {{ prod.unit }}</small>
+                            </div>
+                        </div>
+                        @if (selectedProduct === prod.name) {
+                        <i class="bi bi-check-circle-fill text-success fs-6"></i>
+                        }
+                    </button>
+                </div>
+                }
+            </div>
+
+            <!-- Quantity & Slot -->
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label small fw-semibold text-muted mb-1">मात्रा (Quantity):</label>
+                    <div class="input-group input-group-sm">
+                        <button class="btn btn-outline-secondary" type="button" (click)="orderQuantity = orderQuantity > 1 ? orderQuantity - 1 : 1">-</button>
+                        <input type="number" class="form-control text-center fw-bold" [(ngModel)]="orderQuantity" min="1" max="50">
+                        <button class="btn btn-outline-secondary" type="button" (click)="orderQuantity = orderQuantity + 1">+</button>
+                    </div>
+                </div>
+
+                <div class="col-6">
+                    <label class="form-label small fw-semibold text-muted mb-1">डिलीवरी समय (Slot):</label>
+                    <select class="form-select form-select-sm" [(ngModel)]="orderSlot">
+                        <option value="सुबह 6:00 AM - 8:00 AM">सुबह 6:00 AM - 8:00 AM</option>
+                        <option value="शाम 5:00 PM - 7:00 PM">शाम 5:00 PM - 7:00 PM</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Customer Details -->
+            <div class="row g-2 mb-2">
+                <div class="col-6">
+                    <label class="form-label small fw-semibold text-muted mb-1">आपका नाम <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control form-control-sm" placeholder="उदा. Ramesh Singh" [(ngModel)]="orderName">
+                </div>
+                <div class="col-6">
+                    <label class="form-label small fw-semibold text-muted mb-1">मोबाइल नंबर <span class="text-danger">*</span></label>
+                    <input type="tel" class="form-control form-control-sm" placeholder="10 अंकों का मोबाइल" [(ngModel)]="orderMobile" maxlength="10">
+                </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-5">
+                    <label class="form-label small fw-semibold text-muted mb-1">शहर / कस्बा</label>
+                    <input type="text" class="form-control form-control-sm" placeholder="उदा. Khalilabad / Gorakhpur" [(ngModel)]="orderCity">
+                </div>
+                <div class="col-7">
+                    <label class="form-label small fw-semibold text-muted mb-1">पूरा पता (घर/दुकान) <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control form-control-sm" placeholder="मकान नं., गली, क्षेत्र" [(ngModel)]="orderAddress">
+                </div>
+            </div>
+
+            <!-- Purity Trust Note -->
+            <div class="p-2 rounded-3 bg-light border d-flex align-items-center gap-2">
+                <i class="bi bi-shield-check text-success fs-5"></i>
+                <small class="text-muted" style="font-size: 11px;">
+                    <strong>100% शुद्धता की पक्की गारंटी:</strong> पसंद न आने पर कोई भुगतान नहीं (Cash on Delivery / UPI Available).
+                </small>
+            </div>
+
+        </div>
+
+        <!-- Modal Footer Action -->
+        <div class="p-3 border-top bg-light d-flex align-items-center justify-content-between rounded-bottom-4">
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="closeQuickOrderModal()">
+                रद्द करें
+            </button>
+            <button type="button" class="btn btn-warning rounded-pill px-4 py-2 fw-bold text-dark d-flex align-items-center gap-2 shadow-sm"
+                (click)="submitDirectOrder()">
+                <i class="bi bi-cart-check-fill"></i>
+                <span>ऑर्डर बुक करें &rarr;</span>
+            </button>
+        </div>
+
+    </div>
+</div>
+}
+
 <!-- Trust Banner Section -->
 <section class="trust-bar py-3 bg-white border-bottom shadow-xs">
     <div class="container">
@@ -233,29 +368,29 @@
 
             <div class="col-6 col-md-3">
                 <div class="trust-item d-flex align-items-center justify-content-center gap-2">
-                    <i class="bi bi-patch-check-fill trust-icon text-success"></i>
-                    <span><strong>सरकारी e-NAM</strong> आधारित प्रणाली</span>
+                    <i class="bi bi-house-door-fill trust-icon text-success"></i>
+                    <span><strong>100% फार्म-टू-होम</strong> सीधा खेत से आपके घर</span>
                 </div>
             </div>
 
             <div class="col-6 col-md-3">
                 <div class="trust-item d-flex align-items-center justify-content-center gap-2">
                     <i class="bi bi-shield-fill-check trust-icon text-primary"></i>
-                    <span><strong>100% सुरक्षित DBT</strong> सीधा बैंक खाता</span>
+                    <span><strong>100% शुद्धता गारंटी</strong> बिना किसी मिलावट</span>
                 </div>
             </div>
 
             <div class="col-6 col-md-3">
                 <div class="trust-item d-flex align-items-center justify-content-center gap-2">
                     <i class="bi bi-truck trust-icon text-warning"></i>
-                    <span><strong>फार्म-गेट खरीद</strong> निःशुल्क आवक टोकन</span>
+                    <span><strong>सुबह 7 AM डिलीवरी</strong> आपके शहर में ताज़ा</span>
                 </div>
             </div>
 
             <div class="col-6 col-md-3">
                 <div class="trust-item d-flex align-items-center justify-content-center gap-2">
                     <i class="bi bi-headset trust-icon text-danger"></i>
-                    <span><strong>24×7 किसान सहायता</strong> लाइव हेल्पलाइन</span>
+                    <span><strong>24×7 किसान व ग्राहक सहायता</strong> हेल्पलाइन</span>
                 </div>
             </div>
 

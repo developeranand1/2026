@@ -214,7 +214,7 @@ export class CropDetailComponent implements OnInit {
             </div>
             <div class="d-grid gap-2">
               <a href="https://wa.me/${this.kisanMargSupport.whatsapp}?text=${whatsappText}" target="_blank"
-                 class="btn btn-success py-2.5 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2">
+                 class="btn btn-success py-2 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2">
                 <i class="bi bi-whatsapp fs-5"></i> Send on WhatsApp for Instant Response
               </a>
             </div>
@@ -250,7 +250,7 @@ export class CropDetailComponent implements OnInit {
         <div class="text-start py-2">
           <div class="p-3 bg-success-subtle bg-opacity-25 rounded-4 border border-success-subtle mb-3">
             <div class="d-flex align-items-center gap-2 mb-1">
-              <span class="badge bg-success text-white rounded-pill px-2.5 py-1">Assisted Trading</span>
+              <span class="badge bg-success text-white rounded-pill px-3 py-1">Assisted Trading</span>
               <span class="text-muted fs-8">${this.kisanMargSupport.hours}</span>
             </div>
             <p class="mb-0 text-dark fs-7">
@@ -273,12 +273,12 @@ export class CropDetailComponent implements OnInit {
 
           <div class="d-grid gap-2">
             <a href="https://wa.me/${this.kisanMargSupport.whatsapp}?text=${whatsappMessage}" target="_blank"
-               class="btn btn-success py-2.5 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm">
+               class="btn btn-success py-2 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm">
               <i class="bi bi-whatsapp fs-5"></i> Chat with KisanMarg Coordinator
             </a>
 
             <a href="tel:${this.kisanMargSupport.phone}"
-               class="btn btn-outline-success py-2.5 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2">
+               class="btn btn-outline-success py-2 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2">
               <i class="bi bi-telephone-fill"></i> Call Helpline: ${this.kisanMargSupport.displayPhone}
             </a>
           </div>
@@ -320,7 +320,7 @@ export class CropDetailComponent implements OnInit {
             <span class="fs-8 text-muted d-block mb-1">Seller Mobile Line:</span>
             <div class="d-flex align-items-center justify-content-between">
               <h4 class="fw-bold text-success mb-0">+91 ${mobile}</h4>
-              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 fs-8">
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fs-8">
                 <i class="bi bi-shield-check me-1"></i>Verified
               </span>
             </div>
@@ -336,11 +336,11 @@ export class CropDetailComponent implements OnInit {
           </div>
 
           <div class="d-grid gap-2">
-            <a href="tel:${mobile}" class="btn btn-success rounded-pill py-2.5 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm">
+            <a href="tel:${mobile}" class="btn btn-success rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm">
               <i class="bi bi-telephone-fill"></i> Call Seller Directly
             </a>
             <a href="https://wa.me/91${mobile}?text=Namaste,%20I%20saw%20your%20listing%20for%20${encodeURIComponent(cropName)}%20on%20KisanMarg.%20Please%20share%20deal%20details." target="_blank"
-               class="btn btn-outline-success rounded-pill py-2.5 fw-bold d-flex align-items-center justify-content-center gap-2">
+               class="btn btn-outline-success rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-2">
               <i class="bi bi-whatsapp"></i> WhatsApp Seller
             </a>
           </div>

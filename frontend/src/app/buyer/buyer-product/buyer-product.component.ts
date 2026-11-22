@@ -384,7 +384,7 @@ export class BuyerProductComponent implements OnInit {
             html: `
               <div class="text-start">
                 <p class="mb-2">Your purchasing requirement for <strong>"${this.formTitle}"</strong> has been submitted successfully!</p>
-                <div class="alert alert-warning p-2.5 rounded-3 fs-7 mb-0">
+                <div class="alert alert-warning p-2 rounded-3 fs-7 mb-0">
                   <i class="bi bi-clock-history me-1"></i>
                   <strong>Status: Pending Admin Verification</strong><br>
                   Admin team will review and approve your requirement. Once approved by Admin, it will be published live on KrisiMarg marketplace!

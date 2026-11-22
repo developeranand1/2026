@@ -11,6 +11,7 @@ import { NewsletterComponent } from './components/newsletter/newsletter.componen
 import { HomeNewsComponent } from './components/home-news/home-news.component';
 import { HomeLevyCardComponent } from './components/home-levy-card/home-levy-card.component';
 import { HomeCentersComponent } from './components/home-centers/home-centers.component';
+import { AppDownloadComponent } from './components/app-download/app-download.component';
 import { SeoService } from '../../core/seo.service';
 
 @Component({
@@ -28,6 +29,7 @@ import { SeoService } from '../../core/seo.service';
     BenefitsComponent,
     TestimonialsComponent,
     FarmerCtaComponent,
+    AppDownloadComponent,
     NewsletterComponent
   ],
   templateUrl: './home.component.html',

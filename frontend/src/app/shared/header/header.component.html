@@ -1,6 +1,7 @@
-<!-- Top Announcement & Helpline Bar -->
+<!-- Top Announcement & Quick Tools Bar -->
 <div class="topbar" *ngIf="!isPortalRoute">
     <div class="container d-flex justify-content-between align-items-center">
+        <!-- Left: Live Announcement -->
         <div class="d-flex align-items-center gap-2 topbar-left">
             <span class="badge bg-warning text-dark fw-bold rounded-pill px-2 py-1" style="font-size: 10px;">LIVE</span>
             <span class="topbar-text">
@@ -9,15 +10,44 @@
             </span>
         </div>
 
-        <div class="d-flex align-items-center gap-3 topbar-right">
-            <a href="tel:+918126137013" class="topbar-link text-decoration-none">
+        <!-- Right: Language Switcher, App Download, Payment & Helpline -->
+        <div class="d-flex align-items-center gap-2 gap-md-3 topbar-right">
+            <!-- Language Quick Switcher -->
+            <button type="button"
+                class="btn btn-sm btn-link text-white text-decoration-none topbar-link p-0 d-flex align-items-center gap-1"
+                (click)="openLanguageModal()" title="भाषा बदलें / Change Language">
+                <span class="badge bg-white text-dark rounded-pill px-2 py-0 fw-semibold" style="font-size: 11px;">
+                    {{ currentLang.flagIcon }} {{ currentLang.nativeName }}
+                </span>
+                <i class="bi bi-chevron-down" style="font-size: 9px;"></i>
+            </button>
+
+            <span class="d-none d-md-inline opacity-50">|</span>
+
+            <!-- Play Store App Download Quick Link -->
+            <a href="https://play.google.com/store/apps/details?id=com.krisimarg.app" target="_blank" rel="noopener"
+                class="topbar-link text-decoration-none d-none d-sm-inline-flex align-items-center gap-1 text-warning">
+                <i class="bi bi-google-play"></i>
+                <span>ऐप डाउनलोड</span>
+            </a>
+
+            <span class="d-none d-sm-inline opacity-50">|</span>
+
+            <!-- Quick Pay Online Access -->
+            <button type="button"
+                class="btn btn-warning btn-sm rounded-pill px-2 py-0 fw-bold text-dark d-inline-flex align-items-center gap-1 shadow-xs"
+                style="font-size: 11px;" (click)="openPaymentModal()">
+                <i class="bi bi-credit-card-fill"></i>
+                <span>Pay Online</span>
+            </button>
+
+            <span class="d-none d-lg-inline opacity-50">|</span>
+
+            <!-- Helpline Phone -->
+            <a href="tel:+918126137013"
+                class="topbar-link text-decoration-none d-none d-lg-inline-flex align-items-center">
                 <i class="bi bi-telephone-fill me-1 text-warning"></i>
                 +91 8126137013
-            </a>
-            <span class="d-none d-md-inline opacity-50">|</span>
-            <a href="mailto:support@krisimarg.com" class="topbar-link text-decoration-none d-none d-md-inline">
-                <i class="bi bi-envelope-fill me-1 text-warning"></i>
-                support&#64;krisimarg.com
             </a>
         </div>
     </div>
@@ -40,6 +70,18 @@
 
         <!-- Mobile Right Action Icons (Visible on Mobile only: < 992px) -->
         <div class="d-flex align-items-center gap-2 d-lg-none">
+            <!-- Mobile Language Quick Button -->
+            <button type="button" class="header-icon position-relative text-dark" (click)="openLanguageModal()"
+                title="Change Language" aria-label="Change Language">
+                <i class="bi bi-translate text-success"></i>
+            </button>
+
+            <!-- Mobile Pay Button -->
+            <button type="button" class="header-icon position-relative text-dark" (click)="openPaymentModal()"
+                title="Pay Online" aria-label="Pay Online">
+                <i class="bi bi-credit-card-2-front text-warning"></i>
+            </button>
+
             <!-- Mobile Cart Button -->
             <button class="header-icon position-relative" type="button" aria-label="Shopping cart"
                 routerLink="/mandi-rates" (click)="closeMobileMenu()">
@@ -79,34 +121,31 @@
                 <li class="nav-item">
                     <a class="nav-link text-nowrap" routerLink="/our-centers" routerLinkActive="active">
                         <i class="bi bi-geo-alt-fill text-danger me-1"></i>Our Centers
-                        <span class="badge bg-success text-white rounded-pill px-2 py-1 ms-1" style="font-size: 10px;">नया</span>
+                        <span class="badge bg-success text-white rounded-pill px-2 py-1 ms-1"
+                            style="font-size: 10px;">नया</span>
                     </a>
                 </li>
-                <!-- <li class="nav-item">
-                    <a class="nav-link text-nowrap" routerLink="/trainings" routerLinkActive="active">
-                        Trainings <span class="badge bg-warning text-dark rounded-pill px-2 py-1 ms-1"
-                            style="font-size: 10px;">Free Camp</span>
-                    </a>
-                </li> -->
                 <li class="nav-item">
                     <a class="nav-link text-nowrap" routerLink="/news" routerLinkActive="active">
                         News & Updates
                     </a>
                 </li>
-                <!-- <li class="nav-item">
-                    <a class="nav-link text-nowrap" routerLink="/about" routerLinkActive="active">
-                        About Us
-                    </a>
-                </li> -->
-                <li class="nav-item">
-                    <a class="nav-link text-nowrap" routerLink="/contact" routerLinkActive="active">
-                        Contact
-                    </a>
-                </li>
+
             </ul>
 
             <!-- Desktop Right Action Capsule -->
             <div class="d-flex align-items-center gap-2 ms-auto">
+                <!-- Language Selector Pill -->
+                <button type="button"
+                    class="btn btn-outline-secondary btn-sm rounded-pill px-2 py-1 d-flex align-items-center gap-1 text-nowrap"
+                    (click)="openLanguageModal()" title="Select Language">
+                    <span class="fs-6">{{ currentLang.flagIcon }}</span>
+                    <span class="fw-semibold small text-dark">{{ currentLang.nativeName }}</span>
+                    <i class="bi bi-chevron-down text-muted" style="font-size: 10px;"></i>
+                </button>
+
+                <!-- Payment Quick Trigger -->
+
                 <button class="header-icon position-relative" type="button" aria-label="Shopping cart"
                     routerLink="/mandi-rates">
                     <i class="bi bi-cart3"></i>
@@ -123,13 +162,6 @@
                     <i class="bi bi-person-plus-fill me-1"></i> Register
                 </a>
                 } @else {
-                <!-- Direct Dashboard Button -->
-                <!-- <a class="btn btn-success btn-sm rounded-pill px-3 py-1 fw-bold shadow-sm d-flex align-items-center gap-1 text-nowrap"
-                    [routerLink]="userRole === 'farmer' ? '/farmer/dashboard' : '/buyer/dashboard'">
-                    <i class="bi bi-grid-fill"></i>
-                    <span>Dashboard</span>
-                </a> -->
-
                 <!-- User Profile Dropdown Menu -->
                 <div class="position-relative user-dropdown-container">
                     <button type="button"
@@ -251,6 +283,32 @@
         </button>
     </div>
 
+    <!-- Quick Language & Payment Action Buttons for Mobile -->
+    <div class="p-3 pb-2 border-bottom">
+        <!-- Language Switcher Strip -->
+        <button type="button"
+            class="btn btn-light w-100 rounded-3 d-flex align-items-center justify-content-between p-2 border mb-2"
+            (click)="openLanguageModal()">
+            <div class="d-flex align-items-center gap-2">
+                <span class="fs-5">{{ currentLang.flagIcon }}</span>
+                <div class="text-start">
+                    <strong class="d-block text-dark small lh-1">{{ currentLang.nativeName }}</strong>
+                    <small class="text-muted" style="font-size: 10px;">भाषा बदलें ({{ currentLang.name }})</small>
+                </div>
+            </div>
+            <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1"
+                style="font-size: 10px;">बदलें</span>
+        </button>
+
+        <!-- Quick Pay Online Banner -->
+        <button type="button"
+            class="btn btn-warning w-100 rounded-pill fw-bold py-2 d-flex align-items-center justify-content-center gap-2 shadow-sm text-dark"
+            (click)="openPaymentModal(); closeMobileMenu()">
+            <i class="bi bi-credit-card-2-front-fill"></i>
+            <span>सुरक्षित भुगतान केंद्र (Pay Online)</span>
+        </button>
+    </div>
+
     <!-- Drawer User Card Area -->
     <div class="p-3 border-bottom">
         @if (isLoggedIn) {
@@ -299,6 +357,18 @@
         }
     </div>
 
+    <!-- Play Store App Download Banner in Drawer -->
+    <div class="px-3 pt-2">
+        <a href="https://play.google.com/store/apps/details?id=com.krisimarg.app" target="_blank" rel="noopener"
+            class="d-flex align-items-center gap-2 p-2 rounded-3 bg-dark text-white text-decoration-none shadow-xs">
+            <i class="bi bi-google-play text-warning fs-4"></i>
+            <div>
+                <small class="text-white-50 d-block lh-1" style="font-size: 9px;">GET IT ON</small>
+                <strong class="text-white small">Google Play Store &rarr;</strong>
+            </div>
+        </a>
+    </div>
+
     <!-- Drawer Navigation Links -->
     <div class="drawer-nav p-3">
         <ul class="nav flex-column gap-1">
@@ -327,7 +397,7 @@
                     <span class="mobile-nav-icon bg-light text-warning-emphasis"><i
                             class="bi bi-receipt-cutoff"></i></span>
                     <div class="d-flex justify-content-between align-items-center flex-grow-1">
-                        <span class="fw-semibold text-dark">Mandi Levy (लेवी दरें एवं शुल्क)</span>
+                        <span class="fw-semibold text-dark">Mandi Levy (लेवी दरें)</span>
                         <span class="badge bg-warning text-dark rounded-pill px-2 py-1"
                             style="font-size: 10px;">1.5%</span>
                     </div>
@@ -336,9 +406,10 @@
             <li class="nav-item">
                 <a class="mobile-nav-link d-flex align-items-center gap-3 p-3 rounded-3" routerLink="/our-centers"
                     routerLinkActive="active-mobile-link" (click)="closeMobileMenu()">
-                    <span class="mobile-nav-icon bg-light text-success"><i class="bi bi-geo-alt-fill text-danger"></i></span>
+                    <span class="mobile-nav-icon bg-light text-success"><i
+                            class="bi bi-geo-alt-fill text-danger"></i></span>
                     <div class="d-flex justify-content-between align-items-center flex-grow-1">
-                        <span class="fw-semibold text-dark">Our Centers (हमारे कृषि केंद्र)</span>
+                        <span class="fw-semibold text-dark">Our Centers (कृषि केंद्र)</span>
                         <span class="badge bg-success text-white rounded-pill px-2 py-1"
                             style="font-size: 10px;">नया</span>
                     </div>
@@ -349,7 +420,7 @@
                     routerLinkActive="active-mobile-link" (click)="closeMobileMenu()">
                     <span class="mobile-nav-icon bg-light text-success"><i class="bi bi-mortarboard-fill"></i></span>
                     <div class="d-flex justify-content-between align-items-center flex-grow-1">
-                        <span class="fw-semibold text-dark">Trainings & Camps (प्रशिक्षण शिविर)</span>
+                        <span class="fw-semibold text-dark">Trainings (प्रशिक्षण शिविर)</span>
                         <span class="badge bg-warning text-dark rounded-pill px-2 py-1"
                             style="font-size: 10px;">Free</span>
                     </div>
@@ -362,35 +433,7 @@
                     <span class="fw-semibold text-dark">News & Updates (समाचार)</span>
                 </a>
             </li>
-            <li class="nav-item">
-                <a class="mobile-nav-link d-flex align-items-center gap-3 p-3 rounded-3" routerLink="/about"
-                    routerLinkActive="active-mobile-link" (click)="closeMobileMenu()">
-                    <span class="mobile-nav-icon bg-light text-info"><i class="bi bi-info-circle-fill"></i></span>
-                    <span class="fw-semibold text-dark">About Us (हमारे बारे में)</span>
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="mobile-nav-link d-flex align-items-center gap-3 p-3 rounded-3" routerLink="/team"
-                    routerLinkActive="active-mobile-link" (click)="closeMobileMenu()">
-                    <span class="mobile-nav-icon bg-light text-success"><i class="bi bi-people-fill"></i></span>
-                    <span class="fw-semibold text-dark">Leadership & Team (हमारी टीम)</span>
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="mobile-nav-link d-flex align-items-center gap-3 p-3 rounded-3" routerLink="/contact"
-                    routerLinkActive="active-mobile-link" (click)="closeMobileMenu()">
-                    <span class="mobile-nav-icon bg-light text-danger"><i class="bi bi-telephone-fill"></i></span>
-                    <span class="fw-semibold text-dark">Contact Us (संपर्क करें)</span>
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="mobile-nav-link d-flex align-items-center gap-3 p-3 rounded-3" routerLink="/faq"
-                    routerLinkActive="active-mobile-link" (click)="closeMobileMenu()">
-                    <span class="mobile-nav-icon bg-light text-secondary"><i
-                            class="bi bi-question-circle-fill"></i></span>
-                    <span class="fw-semibold text-dark">FAQ (सवाल-जवाब)</span>
-                </a>
-            </li>
+
         </ul>
     </div>
 
@@ -411,3 +454,7 @@
     </div>
 </div>
 }
+
+<!-- Modals -->
+<app-language-modal *ngIf="isLanguageModalOpen" (close)="closeLanguageModal()"></app-language-modal>
+<app-payment-modal *ngIf="isPaymentModalOpen" (close)="closePaymentModal()"></app-payment-modal>

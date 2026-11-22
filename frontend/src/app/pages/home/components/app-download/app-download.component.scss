@@ -1,0 +1,38 @@
+.app-download-section {
+  background: transparent;
+}
+
+.app-download-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  border-radius: 20px;
+}
+
+.app-feature-box {
+  transition: all 0.2s ease;
+  &:hover {
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+}
+
+.bg-gradient-agri {
+  background: linear-gradient(135deg, #0d3d20 0%, #198754 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.phone-frame-mockup {
+  width: 100%;
+  max-width: 260px;
+  border: 1px solid #e2e8f0;
+  transition: transform 0.3s ease;
+
+  &:hover {
+    transform: scale(1.02);
+  }
+}
+
+.fs-8 {
+  font-size: 11px;
+}

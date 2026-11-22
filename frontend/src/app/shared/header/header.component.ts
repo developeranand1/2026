@@ -1,16 +1,20 @@
 import { Component, OnInit, HostListener, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { LanguageService, IndianLanguage } from '../../core/language.service';
+import { LanguageModalComponent } from '../language-modal/language-modal.component';
+import { PaymentModalComponent } from '../payment-modal/payment-modal.component';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterLink, RouterLinkActive, LanguageModalComponent, PaymentModalComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss'
 })
 export class HeaderComponent implements OnInit {
   private router = inject(Router);
+  public langService = inject(LanguageService);
 
   isLoggedIn = false;
   userName = '';
@@ -20,6 +24,14 @@ export class HeaderComponent implements OnInit {
   isMobileMenuOpen = false;
   isPortalRoute = false;
   isUserDropdownOpen = false;
+
+  // Modals state
+  isLanguageModalOpen = false;
+  isPaymentModalOpen = false;
+
+  get currentLang(): IndianLanguage {
+    return this.langService.currentLang();
+  }
 
   ngOnInit(): void {
     this.checkLoginStatus();
@@ -78,6 +90,22 @@ export class HeaderComponent implements OnInit {
 
   closeUserDropdown(): void {
     this.isUserDropdownOpen = false;
+  }
+
+  openLanguageModal(): void {
+    this.isLanguageModalOpen = true;
+  }
+
+  closeLanguageModal(): void {
+    this.isLanguageModalOpen = false;
+  }
+
+  openPaymentModal(): void {
+    this.isPaymentModalOpen = true;
+  }
+
+  closePaymentModal(): void {
+    this.isPaymentModalOpen = false;
   }
 
   @HostListener('document:click', ['$event'])

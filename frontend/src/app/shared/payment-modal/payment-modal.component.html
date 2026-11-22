@@ -1,0 +1,142 @@
+<div class="pay-modal-backdrop" (click)="onClose()">
+  <div class="pay-modal-card animate-scale-up" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="pay-modal-header d-flex align-items-center justify-content-between p-3 border-bottom bg-light">
+      <div class="d-flex align-items-center gap-2">
+        <span class="icon-bubble bg-success text-white rounded-circle d-flex align-items-center justify-content-center">
+          <i class="bi bi-shield-lock-fill"></i>
+        </span>
+        <div>
+          <h6 class="fw-bold mb-0 text-dark">KrisiMarg सुरक्षित भुगतान केंद्र (Pay Online)</h6>
+          <small class="text-muted" style="font-size: 11px;">100% सुरक्षित • NPCI & RBI दिशानिर्देशों के अनुरूप</small>
+        </div>
+      </div>
+      <button type="button" class="btn btn-light btn-sm rounded-circle p-1 border-0" (click)="onClose()" aria-label="Close">
+        <i class="bi bi-x-lg text-dark"></i>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="pay-modal-body p-3 overflow-auto">
+
+      <!-- Plan Selection Tabs -->
+      <label class="form-label fw-bold small text-dark mb-2">भुगतान का उद्देश्य चुनें (Payment Purpose):</label>
+      <div class="row g-2 mb-3">
+        <div class="col-6 col-sm-4">
+          <button 
+            type="button" 
+            class="plan-btn w-100 p-2 text-start rounded-3 border"
+            [class.active]="selectedPlan === 'listing'"
+            (click)="selectedPlan = 'listing'">
+            <div class="d-flex justify-content-between align-items-start">
+              <span class="badge bg-success-subtle text-success rounded-pill px-2 py-0" style="font-size: 9px;">लोकप्रिय</span>
+              <strong class="text-success fs-6">₹99</strong>
+            </div>
+            <strong class="d-block text-dark mt-1 fs-7">किसान आजीवन लिस्टिंग</strong>
+            <small class="text-muted d-block" style="font-size: 10px;">असीमित फसल बिक्री</small>
+          </button>
+        </div>
+
+        <div class="col-6 col-sm-4">
+          <button 
+            type="button" 
+            class="plan-btn w-100 p-2 text-start rounded-3 border"
+            [class.active]="selectedPlan === 'levy'"
+            (click)="selectedPlan = 'levy'">
+            <div class="d-flex justify-content-between align-items-start">
+              <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-2 py-0" style="font-size: 9px;">मंडी लेवी</span>
+              <strong class="text-warning-emphasis fs-6">₹250</strong>
+            </div>
+            <strong class="d-block text-dark mt-1 fs-7">मंडी टोकन व लेवी</strong>
+            <small class="text-muted d-block" style="font-size: 10px;">व्यापारी/आढ़ती शुल्क</small>
+          </button>
+        </div>
+
+        <div class="col-12 col-sm-4">
+          <button 
+            type="button" 
+            class="plan-btn w-100 p-2 text-start rounded-3 border"
+            [class.active]="selectedPlan === 'custom'"
+            (click)="selectedPlan = 'custom'">
+            <div class="d-flex justify-content-between align-items-start">
+              <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-0" style="font-size: 9px;">कस्टम</span>
+              <strong class="text-primary fs-6">₹{{ customAmount }}</strong>
+            </div>
+            <strong class="d-block text-dark mt-1 fs-7">अन्य भुगतान</strong>
+            <small class="text-muted d-block" style="font-size: 10px;">अग्रिम टोकन या सेवा</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Custom Amount Input if Selected -->
+      @if (selectedPlan === 'custom') {
+      <div class="mb-3">
+        <label class="form-label small fw-semibold text-muted mb-1">राशि दर्ज करें (Amount in ₹):</label>
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-light fw-bold">₹</span>
+          <input type="number" class="form-control" [(ngModel)]="customAmount" min="10" placeholder="राशि दर्ज करें">
+        </div>
+      </div>
+      }
+
+      <!-- User Form -->
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <label class="form-label small fw-semibold text-muted mb-1">किसान/खरीदार का नाम <span class="text-danger">*</span></label>
+          <input type="text" class="form-control form-control-sm" placeholder="उदा. Ramesh Kumar" [(ngModel)]="fullName">
+        </div>
+        <div class="col-6">
+          <label class="form-label small fw-semibold text-muted mb-1">मोबाइल नंबर <span class="text-danger">*</span></label>
+          <input type="tel" class="form-control form-control-sm" placeholder="10 डिजिट मोबाइल" [(ngModel)]="mobileNumber" maxlength="10">
+        </div>
+      </div>
+
+      <!-- Payment Gateways Showcase -->
+      <div class="p-2 rounded-3 bg-light border mb-3">
+        <small class="text-muted fw-bold d-block mb-1 text-uppercase" style="font-size: 10px;">
+          स्वीकृत भुगतान माध्यम (Accepted Payment Modes):
+        </small>
+        <div class="d-flex flex-wrap gap-1 align-items-center">
+          <span class="badge bg-white text-dark border px-2 py-1"><i class="bi bi-phone text-success me-1"></i>Google Pay</span>
+          <span class="badge bg-white text-dark border px-2 py-1"><i class="bi bi-phone text-primary me-1"></i>PhonePe</span>
+          <span class="badge bg-white text-dark border px-2 py-1"><i class="bi bi-phone text-info me-1"></i>Paytm UPI</span>
+          <span class="badge bg-white text-dark border px-2 py-1"><i class="bi bi-credit-card-2-front text-warning me-1"></i>RuPay</span>
+          <span class="badge bg-white text-dark border px-2 py-1"><i class="bi bi-credit-card text-danger me-1"></i>Debit/Credit</span>
+          <span class="badge bg-white text-dark border px-2 py-1"><i class="bi bi-bank text-dark me-1"></i>NetBanking</span>
+          <span class="badge bg-white text-dark border px-2 py-1"><i class="bi bi-patch-check-fill text-success me-1"></i>KCC</span>
+        </div>
+      </div>
+
+      <!-- Trust highlights -->
+      <div class="d-flex align-items-center justify-content-between text-muted px-1" style="font-size: 11px;">
+        <span><i class="bi bi-shield-check text-success me-1"></i>256-Bit SSL Encrypted</span>
+        <span><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Instant Confirmation</span>
+        <span><i class="bi bi-receipt text-primary me-1"></i>GST Receipt</span>
+      </div>
+
+    </div>
+
+    <!-- Footer Action -->
+    <div class="p-3 border-top bg-light d-flex align-items-center justify-content-between">
+      <div>
+        <small class="text-muted d-block lh-1" style="font-size: 10px;">कुल भुगतान राशि:</small>
+        <strong class="text-dark fs-5">₹{{ amountToPay }}</strong>
+      </div>
+      <button 
+        type="button" 
+        class="btn btn-success rounded-pill px-4 py-2 fw-bold shadow-sm d-flex align-items-center gap-2"
+        [disabled]="isProcessing"
+        (click)="proceedToPayment()">
+        @if (isProcessing) {
+          <span class="spinner-border spinner-border-sm"></span>
+          <span>प्रक्रिया जारी है...</span>
+        } @else {
+          <i class="bi bi-lock-fill"></i>
+          <span>सुरक्षित भुगतान करें &rarr;</span>
+        }
+      </button>
+    </div>
+
+  </div>
+</div>

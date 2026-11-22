@@ -1,28 +1,179 @@
+/* ==========================================================================
+   KRISIMARG GLOBAL STYLES (Ref: behtarzindagi.in)
+   Clean, modern, high-conversion rural agriculture marketplace UI
+   Font: Poppins + Noto Sans Devanagari + Inter
+   Strict: Only integer Bootstrap utility classes (p-1, p-2, p-3, py-1, etc.)
+   ========================================================================== */
+
 :root {
-    --gb-green-dark: #0d3d20;
-    --gb-green: #198754;
-    --gb-green-light: #e5f4e9;
-    --gb-yellow: #f2c94c;
-    --gb-text: #183322;
-    --gb-muted: #6e7c71;
-    --gb-background: #f6f9f5;
-    --gb-white: #ffffff;
-    --gb-border: #dfe8e1;
+  /* Brand Green Shades (Agri Emerald) */
+  --gb-green-dark: #0d3d20;
+  --gb-green: #198754;
+  --gb-green-hover: #157347;
+  --gb-green-light: #e8f5e9;
+  --gb-green-subtle: #edf7ee;
+
+  /* Accent & Highlight (Harvest Amber/Yellow) */
+  --gb-yellow: #f59e0b;
+  --gb-yellow-light: #fef3c7;
+  --gb-orange: #ea580c;
+
+  /* Neutrals & Text */
+  --gb-text: #1e293b;
+  --gb-text-muted: #64748b;
+  --gb-text-dark: #0f172a;
+  --gb-background: #f8faf7;
+  --gb-white: #ffffff;
+  --gb-border: #e2e8f0;
+  --gb-border-subtle: #f1f5f9;
+
+  /* Shadows */
+  --gb-shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --gb-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --gb-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --gb-shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
+  --gb-radius: 12px;
 }
 
 html {
-    scroll-behavior: smooth;
-    max-width: 100%;
-    overflow-x: hidden;
+  scroll-behavior: smooth;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
-    margin: 0;
-    max-width: 100%;
-    overflow-x: hidden;
-    background: var(--gb-white);
-    color: var(--gb-text);
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 14px;
-    font-weight: 400;
+  margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--gb-background);
+  color: var(--gb-text);
+  font-family: 'Poppins', 'Noto Sans Devanagari', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Typography Hierarchy */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+  font-weight: 700;
+  color: var(--gb-text-dark);
+  letter-spacing: -0.02em;
+}
+
+/* Standardized Integer Spacing Helpers (Minimal Padding Philosophy) */
+.p-compact {
+  padding: 8px 12px !important;
+}
+
+.py-compact {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+
+.card-compact {
+  padding: 12px !important;
+  border-radius: var(--gb-radius) !important;
+  border: 1px solid var(--gb-border);
+  background: #ffffff;
+  box-shadow: var(--gb-shadow-xs);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-compact:hover {
+  box-shadow: var(--gb-shadow-sm);
+}
+
+/* App Download Button (Play Store Badge) */
+.playstore-badge-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #000000;
+  color: #ffffff !important;
+  padding: 8px 16px;
+  border-radius: 10px;
+  text-decoration: none !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.playstore-badge-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  background: #111827;
+}
+
+.playstore-badge-btn .play-icon {
+  font-size: 26px;
+  color: #38bdf8;
+  line-height: 1;
+}
+
+.playstore-badge-btn .badge-text {
+  text-align: left;
+  line-height: 1.1;
+}
+
+.playstore-badge-btn .badge-text small {
+  display: block;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #cbd5e1;
+}
+
+.playstore-badge-btn .badge-text strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Payment Trust Badges & Accepted Methods */
+.payment-methods-strip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pay-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background: #ffffff;
+  border: 1px solid var(--gb-border);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+  box-shadow: var(--gb-shadow-xs);
+}
+
+.pay-chip i {
+  font-size: 14px;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }

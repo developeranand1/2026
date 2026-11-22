@@ -1,0 +1,111 @@
+<section class="app-download-section py-4 py-lg-5 position-relative overflow-hidden">
+  <div class="container position-relative">
+    <div class="app-download-card p-3 p-md-4 p-lg-5 rounded-4 border shadow-sm">
+      <div class="row align-items-center g-4">
+
+        <!-- Left Content -->
+        <div class="col-lg-7">
+          <div class="badge-app-pill d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-success-subtle text-success fw-bold small mb-2 border border-success-subtle">
+            <i class="bi bi-android2 fs-6"></i>
+            <span>भारत का भरोसेमंद किसान ऐप</span>
+          </div>
+
+          <h2 class="app-title fw-bold text-dark mb-2">
+            डाउनलोड करें <span class="text-success">KrisiMarg</span> मोबाइल ऐप
+          </h2>
+
+          <p class="app-subtitle text-muted mb-3 fs-6">
+            मंडी भाव, फसल बिक्री, मौसम और कृषि विशेषज्ञ अब सीधे आपकी जेब में। आसान हिंदी और क्षेत्रीय भाषाओं में उपलब्ध।
+          </p>
+
+          <!-- 4 Feature Bullets -->
+          <div class="row g-2 mb-3">
+            @for (item of features; track item.title) {
+            <div class="col-sm-6">
+              <div class="app-feature-box p-2 rounded-3 bg-white border d-flex align-items-start gap-2">
+                <div class="feature-icon bg-success-subtle text-success rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 28px; height: 28px; font-size: 13px;">
+                  <i class="bi {{ item.icon }}"></i>
+                </div>
+                <div>
+                  <strong class="d-block text-dark small lh-sm">{{ item.title }}</strong>
+                  <small class="text-muted d-block" style="font-size: 10px;">{{ item.desc }}</small>
+                </div>
+              </div>
+            </div>
+            }
+          </div>
+
+          <!-- Buttons & Rating Strip -->
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <!-- Google Play Store Button -->
+            <a [href]="playStoreUrl" target="_blank" rel="noopener" class="playstore-badge-btn shadow-sm">
+              <i class="bi bi-google-play play-icon"></i>
+              <div class="badge-text">
+                <small>GET IT ON</small>
+                <strong>Google Play</strong>
+              </div>
+            </a>
+
+            <!-- Direct APK Button -->
+            <a [href]="playStoreUrl" target="_blank" rel="noopener" class="btn btn-outline-success rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2">
+              <i class="bi bi-download"></i>
+              <span>Direct APK Download</span>
+            </a>
+
+            <!-- Ratings Pill -->
+            <div class="d-flex align-items-center gap-2 px-3 py-2 rounded-pill bg-light border text-muted small">
+              <div class="text-warning fw-bold fs-6">
+                <i class="bi bi-star-fill"></i> 4.8
+              </div>
+              <span class="opacity-50">|</span>
+              <span class="text-dark fw-semibold" style="font-size: 11px;">50,000+ किसान डाउनलोड्स</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Visual Mockup & QR Scan Card -->
+        <div class="col-lg-5">
+          <div class="app-preview-container d-flex flex-column align-items-center justify-content-center text-center p-3 p-md-4 rounded-4 bg-gradient-agri text-white position-relative overflow-hidden">
+            
+            <div class="phone-frame-mockup shadow-lg rounded-4 p-3 bg-white text-dark mb-3">
+              <div class="d-flex align-items-center justify-content-between pb-2 mb-2 border-bottom">
+                <div class="d-flex align-items-center gap-1">
+                  <span class="badge bg-success rounded-circle p-1"></span>
+                  <strong class="small text-success">KrisiMarg Live</strong>
+                </div>
+                <small class="badge bg-warning text-dark px-2 py-0">4G / 5G</small>
+              </div>
+
+              <div class="p-2 bg-light rounded-3 text-start mb-2">
+                <small class="text-muted d-block" style="font-size: 10px;">आज का गेहूं भाव (UP / MP / PB)</small>
+                <div class="d-flex justify-content-between align-items-center">
+                  <strong class="text-dark fs-6">₹2,450 / क्विंटल</strong>
+                  <span class="badge bg-success text-white px-2 py-0">+ ₹45 ▲</span>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-success btn-sm w-50 rounded-pill py-1 fw-bold fs-8">फसल बेचें</button>
+                <button type="button" class="btn btn-outline-success btn-sm w-50 rounded-pill py-1 fw-bold fs-8">भाव देखें</button>
+              </div>
+            </div>
+
+            <!-- QR Code Scan Section -->
+            <div class="qr-scan-box p-2 rounded-3 bg-white text-dark d-inline-flex align-items-center gap-2 shadow-sm">
+              <div class="qr-icon-placeholder bg-light rounded-2 p-1 border">
+                <i class="bi bi-qr-code text-dark fs-3"></i>
+              </div>
+              <div class="text-start">
+                <strong class="d-block small lh-1">कैमरा से स्कैन करें</strong>
+                <small class="text-muted" style="font-size: 10px;">मोबाइल पर तुरंत लिंक खोलें</small>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
