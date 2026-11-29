@@ -18,6 +18,8 @@ import { FundsManagementComponent } from './admin/funds/funds-management.compone
 import { StaffManagementComponent } from './admin/staff/staff-management.component';
 import { FieldWorkManagementComponent } from './admin/field-work/field-work-management.component';
 import { ExpenseManagementComponent } from './admin/expenses/expense-management.component';
+import { OrderManagementComponent } from './admin/orders/order-management.component';
+import { ServiceManagementComponent } from './admin/services/service-management.component';
 
 export const routes: Routes = [
   {
@@ -28,6 +30,16 @@ export const routes: Routes = [
   {
     path: 'admin/login',
     component: AdminLoginComponent
+  },
+  {
+    path: 'orders',
+    redirectTo: 'admin/orders',
+    pathMatch: 'full'
+  },
+  {
+    path: 'services',
+    redirectTo: 'admin/services',
+    pathMatch: 'full'
   },
   {
     path: 'admin',
@@ -142,6 +154,14 @@ export const routes: Routes = [
       {
         path: 'expenses',
         component: ExpenseManagementComponent
+      },
+      {
+        path: 'orders',
+        component: OrderManagementComponent
+      },
+      {
+        path: 'services',
+        component: ServiceManagementComponent
       }
     ]
   },

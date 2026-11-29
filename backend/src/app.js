@@ -24,6 +24,8 @@ const staffRoutes = require("./routes/staff.routes");
 const officeFundRoutes = require("./routes/officeFund.routes");
 const fieldWorkRoutes = require("./routes/fieldWork.routes");
 const expenseRoutes = require("./routes/expense.routes");
+const orderRoutes = require("./routes/order.routes");
+const serviceBookingRoutes = require("./routes/serviceBooking.routes");
 
 const errorMiddleware = require("./middlewares/error.middleware");
 
@@ -56,6 +58,7 @@ app.use("/api", ogRoutes);
 // Mount routes on /api
 app.use("/api/auth", authRoutes);
 app.use("/api/crops", cropRoutes);
+app.use("/api/products", cropRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/mandi-rates", mandiRateRoutes);
 app.use("/api/categories", categoryRoutes);
@@ -77,6 +80,8 @@ app.use("/api/staff", staffRoutes);
 app.use("/api/office-fund", officeFundRoutes);
 app.use("/api/field-work", fieldWorkRoutes);
 app.use("/api/expenses", expenseRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/services", serviceBookingRoutes);
 
 // Also mount routes on /api/v1 to support v1 endpoints seamlessly
 app.use("/api/v1/auth", authRoutes);
@@ -99,6 +104,8 @@ app.use("/api/v1/staff", staffRoutes);
 app.use("/api/v1/office-fund", officeFundRoutes);
 app.use("/api/v1/field-work", fieldWorkRoutes);
 app.use("/api/v1/expenses", expenseRoutes);
+app.use("/api/v1/orders", orderRoutes);
+app.use("/api/v1/services", serviceBookingRoutes);
 
 app.use(errorMiddleware);
 

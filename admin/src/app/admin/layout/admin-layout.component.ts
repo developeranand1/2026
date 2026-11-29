@@ -30,6 +30,10 @@ export class AdminLayoutComponent implements OnInit {
     this.isSidebarCollapsed = !this.isSidebarCollapsed;
   }
 
+  navigateTo(path: string): void {
+    this.router.navigateByUrl(path);
+  }
+
   logout(): void {
     Swal.fire({
       title: 'Sign Out Admin?',

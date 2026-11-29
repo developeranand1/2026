@@ -271,12 +271,23 @@ exports.register = async (req, res) => {
 
 exports.login = async (req, res) => {
     try {
-        const { mobile, password } = req.body;
+        const { mobile, email, identifier, username, password } = req.body;
+        const loginId = (identifier || mobile || email || username || "").toString().trim();
+
+        if (!loginId || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter your mobile number or email, and password."
+            });
+        }
 
         // Super Admin fallback in case MongoDB Atlas IP is blocked
-        if (mobile === "9999999999" && password === "admin123") {
+        if ((loginId === "9999999999" || loginId.toLowerCase() === "admin@gaonbazar.com") && password === "admin123") {
             try {
-                let user = await User.findOne({ mobile }).select("+password");
+                let user = await User.findOne({
+                    $or: [{ mobile: "9999999999" }, { email: "admin@gaonbazar.com" }]
+                }).select("+password");
+
                 if (!user) {
                     user = await User.create({
                         name: "GaonBazar Super Admin",
@@ -292,7 +303,7 @@ exports.login = async (req, res) => {
                     success: true,
                     message: "Admin Login successful",
                     token,
-                    data: { id: user._id, name: user.name, mobile: user.mobile, role: user.role }
+                    data: { id: user._id, name: user.name, mobile: user.mobile, email: user.email, role: user.role }
                 });
             } catch (dbErr) {
                 // If MongoDB Atlas IP is blocked, allow Admin fallback login
@@ -306,12 +317,25 @@ exports.login = async (req, res) => {
             }
         }
 
-        const user = await User.findOne({ mobile }).select("+password");
+        // Query by Mobile Number OR Email Address (No OTP required)
+        const isEmail = loginId.includes("@");
+        const query = isEmail
+            ? { email: loginId.toLowerCase() }
+            : { $or: [{ mobile: loginId }, { email: loginId.toLowerCase() }] };
+
+        const user = await User.findOne(query).select("+password");
 
         if (!user || !(await user.matchPassword(password))) {
             return res.status(401).json({
                 success: false,
-                message: "Invalid mobile or password"
+                message: "Invalid mobile number, email, or password"
+            });
+        }
+
+        if (user.status === "blocked") {
+            return res.status(403).json({
+                success: false,
+                message: "Your account is temporarily suspended. Please contact support."
             });
         }
 
@@ -325,6 +349,7 @@ exports.login = async (req, res) => {
                 id: user._id,
                 name: user.name,
                 mobile: user.mobile,
+                email: user.email || "",
                 role: user.role
             }
         });

@@ -1,0 +1,316 @@
+<div class="container-fluid py-3 px-3">
+  <!-- Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="fw-bold mb-1 text-dark">
+        <i class="bi bi-tools text-primary me-2"></i>Services Booking Management
+      </h3>
+      <p class="text-muted small mb-0">Manage 24/7 Ambulance, Electrician, Bike Taxi, and Doctor Appointment Bookings</p>
+    </div>
+    <div class="d-flex gap-2 align-items-center mt-2 mt-md-0">
+      <span class="badge bg-danger px-3 py-2 fs-6">
+        <i class="bi bi-telephone-fill me-1"></i> Helpline: +91 8840140844
+      </span>
+      <button class="btn btn-outline-primary btn-sm" (click)="loadBookings()">
+        <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters & Search Bar -->
+  <div class="card border-0 shadow-sm rounded-3 mb-3">
+    <div class="card-body p-3">
+      <div class="row g-2 align-items-center">
+        <!-- Search -->
+        <div class="col-12 col-md-4">
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-search text-muted"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control border-start-0 ps-0"
+              placeholder="Search by customer, phone, or booking ID..."
+              [(ngModel)]="searchQuery"
+              (keyup.enter)="loadBookings()"
+            />
+          </div>
+        </div>
+
+        <!-- Service Type Filter -->
+        <div class="col-6 col-md-2">
+          <select class="form-select" [(ngModel)]="selectedType" (change)="loadBookings()">
+            <option value="all">All Services</option>
+            <option value="ambulance">Ambulance (24/7)</option>
+            <option value="electrician">Electrician</option>
+            <option value="bike">Bike Taxi</option>
+            <option value="car">Car / Cab Taxi</option>
+            <option value="doctor">Doctor / Vet</option>
+            <option value="tractor">Tractor</option>
+          </select>
+        </div>
+
+        <!-- Status Filter -->
+        <div class="col-6 col-md-2">
+          <select class="form-select" [(ngModel)]="selectedStatus" (change)="loadBookings()">
+            <option value="all">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="assigned">Partner Assigned</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <!-- Emergency Toggle -->
+        <div class="col-6 col-md-2">
+          <div class="form-check form-switch pt-1">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="emergencyCheck"
+              [(ngModel)]="emergencyOnly"
+              (change)="loadBookings()"
+            />
+            <label class="form-check-label fw-bold text-danger small" for="emergencyCheck">
+              🚨 Emergency Only
+            </label>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div class="col-6 col-md-2 text-end">
+          <button class="btn btn-primary w-100" (click)="loadBookings()">
+            Filter
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-0">
+      @if (isLoading) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="text-muted mt-2 small">Loading service bookings...</p>
+        </div>
+      } @else if (bookings.length === 0) {
+        <div class="text-center py-5">
+          <i class="bi bi-inbox fs-1 text-muted"></i>
+          <h5 class="mt-2 text-secondary">No service bookings found</h5>
+          <p class="text-muted small">New bookings from the customer app will show up here automatically.</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-uppercase small text-muted">
+              <tr>
+                <th class="ps-3 py-3">Booking ID</th>
+                <th class="py-3">Service</th>
+                <th class="py-3">Customer</th>
+                <th class="py-3">Location & Time</th>
+                <th class="py-3">Status</th>
+                <th class="py-3">Assigned Partner</th>
+                <th class="text-end pe-3 py-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (booking of bookings; track booking._id) {
+                <tr>
+                  <td class="ps-3">
+                    <span class="fw-bold text-dark">#{{ booking.bookingId }}</span>
+                    @if (booking.isEmergency) {
+                      <div class="mt-1">
+                        <span class="badge bg-danger animate-pulse">EMERGENCY</span>
+                      </div>
+                    }
+                  </td>
+                  <td>
+                    <span class="badge rounded-pill px-2 py-1 {{ getServiceBadgeClass(booking.serviceType) }}">
+                      <i class="{{ getServiceIcon(booking.serviceType) }} me-1"></i>
+                      {{ booking.serviceType | uppercase }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="fw-bold text-dark">{{ booking.customerName }}</div>
+                    <div class="small text-muted d-flex align-items-center gap-1">
+                      <i class="bi bi-telephone"></i>
+                      <a [href]="'tel:' + booking.customerMobile" class="text-decoration-none text-muted">
+                        {{ booking.customerMobile }}
+                      </a>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="small fw-semibold text-dark">{{ booking.city }}</div>
+                    <div class="small text-muted text-truncate" style="max-width: 200px;" [title]="booking.address">
+                      {{ booking.address }}
+                    </div>
+                    <div class="small text-primary">
+                      <i class="bi bi-clock me-1"></i>{{ booking.preferredTime }}
+                    </div>
+                  </td>
+                  <td>
+                    <div class="dropdown">
+                      <button
+                        class="btn btn-sm dropdown-toggle badge {{ getStatusBadgeClass(booking.status) }} border-0 px-2 py-1"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                      >
+                        {{ booking.status | uppercase }}
+                      </button>
+                      <ul class="dropdown-menu shadow-sm">
+                        <li><a class="dropdown-item small cursor-pointer" (click)="updateStatus(booking, 'pending')">Pending</a></li>
+                        <li><a class="dropdown-item small cursor-pointer" (click)="updateStatus(booking, 'confirmed')">Confirmed</a></li>
+                        <li><a class="dropdown-item small cursor-pointer" (click)="updateStatus(booking, 'assigned')">Partner Assigned</a></li>
+                        <li><a class="dropdown-item small cursor-pointer" (click)="updateStatus(booking, 'completed')">Completed</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item small text-danger cursor-pointer" (click)="updateStatus(booking, 'cancelled')">Cancelled</a></li>
+                      </ul>
+                    </div>
+                  </td>
+                  <td>
+                    @if (booking.assignedPartner?.name) {
+                      <div>
+                        <div class="fw-semibold small text-dark">{{ booking.assignedPartner?.name }}</div>
+                        <div class="small text-muted">
+                          <i class="bi bi-phone me-1"></i>{{ booking.assignedPartner?.phone }}
+                        </div>
+                        @if (booking.assignedPartner?.vehicleNumber) {
+                          <div class="small text-info">
+                            {{ booking.assignedPartner?.vehicleNumber }}
+                          </div>
+                        }
+                      </div>
+                    } @else {
+                      <span class="badge bg-light text-muted border">Not Assigned</span>
+                    }
+                  </td>
+                  <td class="text-end pe-3">
+                    <div class="d-flex justify-content-end gap-1">
+                      <button
+                        class="btn btn-sm btn-outline-primary"
+                        (click)="openAssignModal(booking)"
+                        title="Assign Partner or Details"
+                      >
+                        <i class="bi bi-person-gear"></i> Assign
+                      </button>
+                      <a
+                        [href]="'https://wa.me/91' + booking.customerMobile"
+                        target="_blank"
+                        class="btn btn-sm btn-outline-success"
+                        title="Chat on WhatsApp"
+                      >
+                        <i class="bi bi-whatsapp"></i>
+                      </a>
+                      <button
+                        class="btn btn-sm btn-outline-danger"
+                        (click)="deleteBooking(booking)"
+                        title="Delete"
+                      >
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Assign Partner Modal -->
+@if (showAssignModal && selectedBooking) {
+  <div class="modal-backdrop-custom">
+    <div class="modal-dialog modal-dialog-centered" style="width: 100%; max-width: 500px;">
+      <div class="modal-content shadow border-0 rounded-3 bg-white">
+        <div class="modal-header border-bottom p-3">
+          <h5 class="modal-title fw-bold text-dark">
+            <i class="bi bi-person-check-fill text-primary me-2"></i>
+            Assign Partner (Booking #{{ selectedBooking.bookingId }})
+          </h5>
+          <button type="button" class="btn-close" (click)="closeAssignModal()"></button>
+        </div>
+        <div class="modal-body p-3">
+          <div class="mb-3 p-2 bg-light rounded-2">
+            <div class="small text-muted">Service & Customer:</div>
+            <div class="fw-bold text-dark">{{ selectedBooking.serviceType | uppercase }} - {{ selectedBooking.customerName }} ({{ selectedBooking.customerMobile }})</div>
+            <div class="small text-secondary">{{ selectedBooking.address }}, {{ selectedBooking.city }}</div>
+            @if (selectedBooking.description) {
+              <div class="small text-muted mt-1">
+                <strong>Notes:</strong> {{ selectedBooking.description }}
+              </div>
+            }
+          </div>
+
+          <form (ngSubmit)="saveAssignment()">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Partner / Driver / Doctor Name</label>
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                [(ngModel)]="assignForm.partnerName"
+                name="partnerName"
+                placeholder="e.g. Ramesh Kumar"
+                required
+              />
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Partner Mobile Number</label>
+              <input
+                type="tel"
+                class="form-control form-control-sm"
+                [(ngModel)]="assignForm.partnerPhone"
+                name="partnerPhone"
+                placeholder="10-digit mobile"
+                required
+              />
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Vehicle / Reg Number (Optional)</label>
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                [(ngModel)]="assignForm.vehicleNumber"
+                name="vehicleNumber"
+                placeholder="e.g. UP 32 AB 1234"
+              />
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Estimated Fee (₹)</label>
+                <input
+                  type="number"
+                  class="form-control form-control-sm"
+                  [(ngModel)]="assignForm.estimatedFee"
+                  name="estimatedFee"
+                />
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Update Status</label>
+                <select class="form-select form-select-sm" [(ngModel)]="assignForm.status" name="status">
+                  <option value="pending">Pending</option>
+                  <option value="confirmed">Confirmed</option>
+                  <option value="assigned">Assigned</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="closeAssignModal()">Cancel</button>
+              <button type="submit" class="btn btn-sm btn-primary">Save & Notify</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+}

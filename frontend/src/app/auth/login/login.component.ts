@@ -30,6 +30,7 @@ export class LoginComponent implements OnInit {
 
   // Form Models
   loginData = {
+    identifier: '',
     mobile: '',
     password: ''
   };
@@ -82,21 +83,28 @@ export class LoginComponent implements OnInit {
   }
 
   onSubmitLogin(): void {
-    if (!this.loginData.mobile || !this.loginData.password) {
-      this.errorMessage = 'Please enter both mobile number and password.';
+    const input = (this.loginData.identifier || '').trim();
+    if (!input || !this.loginData.password) {
+      this.errorMessage = 'Please enter both Mobile Number / Email and password.';
       return;
     }
 
-    if (this.loginData.mobile.length !== 10 || !/^\d+$/.test(this.loginData.mobile)) {
-      this.errorMessage = 'Please enter a valid 10-digit mobile number.';
-      return;
+    const isEmail = input.includes('@');
+    if (!isEmail) {
+      const digitsOnly = input.replace(/\D/g, '');
+      if (digitsOnly.length !== 10) {
+        this.errorMessage = 'Please enter a valid 10-digit mobile number or email address.';
+        return;
+      }
     }
 
     this.isLoading = true;
     this.errorMessage = '';
 
     const payload = {
-      mobile: this.loginData.mobile,
+      identifier: input,
+      mobile: input,
+      email: input,
       password: this.loginData.password
     };
 
@@ -253,7 +261,8 @@ export class LoginComponent implements OnInit {
   }
 
   onQuickOtp(): void {
-    if (!this.loginData.mobile || this.loginData.mobile.length !== 10) {
+    const mob = (this.loginData.identifier || this.loginData.mobile || '').replace(/\D/g, '');
+    if (!mob || mob.length !== 10) {
       Swal.fire({
         title: 'Enter Mobile Number',
         text: 'Please enter a valid 10-digit mobile number to receive OTP.',
@@ -264,7 +273,7 @@ export class LoginComponent implements OnInit {
     }
     Swal.fire({
       title: 'OTP Sent!',
-      text: `An OTP code has been dispatched via SMS / WhatsApp to +91 ${this.loginData.mobile}.`,
+      text: `An OTP code has been dispatched via SMS / WhatsApp to +91 ${mob}.`,
       icon: 'success',
       confirmButtonColor: '#2E7D32'
     });

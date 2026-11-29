@@ -116,31 +116,27 @@
                   <h3 class="fw-bold mb-1 text-dark">Welcome back!</h3>
                   <p class="text-muted mb-4">Log in to manage crops, view mandi rates, and handle deals.</p>
 
-                  <!-- Mobile Number -->
+                  <!-- Mobile Number or Email -->
                   <div class="mb-3">
-                    <label for="loginMobile" class="form-label fw-semibold text-secondary">
-                      <i class="bi bi-phone-fill text-success me-1"></i> Mobile Number (मोबाइल नंबर) <span class="text-danger">*</span>
+                    <label for="loginIdentifier" class="form-label fw-semibold text-secondary">
+                      <i class="bi bi-person-fill text-success me-1"></i> Mobile Number or Email (मोबाइल नंबर या ईमेल) <span class="text-danger">*</span>
                     </label>
                     <div class="input-group">
-                      <span class="input-group-text bg-light text-secondary border-end-0"><i class="bi bi-telephone-fill"></i></span>
+                      <span class="input-group-text bg-light text-secondary border-end-0"><i class="bi bi-phone-vibrate"></i></span>
                       <input 
-                        type="tel" 
-                        id="loginMobile" 
+                        type="text" 
+                        id="loginIdentifier" 
                         class="form-control border-start-0 ps-0" 
-                        placeholder="e.g. 9876543210" 
-                        maxlength="10"
-                        name="mobile" 
-                        [(ngModel)]="loginData.mobile" 
+                        placeholder="Enter 10-digit mobile or email address" 
+                        name="identifier" 
+                        [(ngModel)]="loginData.identifier" 
                         required
-                        #loginMobile="ngModel"
-                        [class.is-invalid]="loginMobile.touched && (loginMobile.errors || loginData.mobile.length !== 10)"
+                        #loginIdentifier="ngModel"
+                        [class.is-invalid]="loginIdentifier.touched && !loginData.identifier"
                       >
-                      <button type="button" class="btn btn-outline-success btn-sm px-3" (click)="onQuickOtp()" title="Send OTP via SMS/WhatsApp">
-                        <i class="bi bi-chat-left-dots-fill me-1"></i> OTP
-                      </button>
                     </div>
-                    @if (loginMobile.touched && (loginMobile.errors || (loginData.mobile && loginData.mobile.length !== 10))) {
-                      <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle-fill me-1"></i> Please enter a valid 10-digit mobile number.</div>
+                    @if (loginIdentifier.touched && !loginData.identifier) {
+                      <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle-fill me-1"></i> Please enter your mobile number or email.</div>
                     }
                   </div>
 

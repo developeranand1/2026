@@ -16,10 +16,10 @@ export interface IndianLanguage {
 export class LanguageService {
   private readonly STORAGE_KEY = 'krisimarg_lang';
 
-  // Major Indian Languages supported
+  // Major Indian Languages supported (English default as requested)
   readonly languages: IndianLanguage[] = [
-    { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', script: 'नमस्ते', greeting: 'राम-राम / नमस्ते किसान भाई', flagIcon: '🇮🇳' },
     { code: 'en', name: 'English', nativeName: 'English', script: 'Namaste', greeting: 'Welcome to KrisiMarg', flagIcon: '🌐' },
+    { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', script: 'नमस्ते', greeting: 'राम-राम / नमस्ते किसान भाई', flagIcon: '🇮🇳' },
     { code: 'pa', name: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ', script: 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ', greeting: 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਕਿਸਾਨ ਵੀਰੋ', flagIcon: '🌾' },
     { code: 'gu', name: 'Gujarati', nativeName: 'ગુજરાતી', script: 'નમસ્તે', greeting: 'જય શ્રી કૃષ્ણ ખેડૂત મિત્રો', flagIcon: '🌿' },
     { code: 'mr', name: 'Marathi', nativeName: 'मराठी', script: 'नमस्कार', greeting: 'नमस्कार शेतकरी बांधवांनो', flagIcon: '🌱' },
@@ -37,7 +37,7 @@ export class LanguageService {
   currentLang = signal<IndianLanguage>(this.getInitialLanguage());
 
   private getInitialLanguage(): IndianLanguage {
-    const savedCode = localStorage.getItem(this.STORAGE_KEY) || 'hi';
+    const savedCode = localStorage.getItem(this.STORAGE_KEY) || 'en';
     const found = this.languages.find(l => l.code === savedCode);
     return found || this.languages[0];
   }
