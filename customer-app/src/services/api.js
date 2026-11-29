@@ -34,6 +34,28 @@ export const CustomerAuthService = {
     if (!res.ok) throw new Error(json.message || 'Login failed. Please check credentials.');
     await this.saveAuth(json.token, json.data);
     return json;
+  },
+
+  async register(data) {
+    const res = await fetch(`${API_BASE_URL}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: data.name,
+        mobile: data.mobile,
+        email: data.email || `${data.mobile}@krisimarg.com`,
+        password: data.password,
+        role: 'buyer',
+        address: data.address || '',
+        city: data.city || ''
+      })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.message || 'Registration failed');
+    if (json.token && json.data) {
+      await this.saveAuth(json.token, json.data);
+    }
+    return json;
   }
 };
 

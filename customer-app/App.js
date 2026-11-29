@@ -247,6 +247,9 @@ export default function App() {
   const [loginId, setLoginId] = useState('');
   const [loginPass, setLoginPass] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [isRegisterMode, setIsRegisterMode] = useState(false);
+  const [registerName, setRegisterName] = useState('');
+  const [registerAddress, setRegisterAddress] = useState('');
 
   // Orders History
   const [orderList, setOrderList] = useState([]);
@@ -322,23 +325,60 @@ export default function App() {
     }, 0);
   };
 
-  const handleLogin = async () => {
-    if (!loginId.trim() || !loginPass.trim()) {
-      Alert.alert('Required', 'Please enter your Mobile Number or Email, and Password.');
-      return;
-    }
-    setIsLoggingIn(true);
-    try {
-      const res = await CustomerAuthService.login(loginId.trim(), loginPass.trim());
-      setUser(res.data);
-      setCustName(res.data.name || '');
-      setCustPhone(res.data.mobile || '');
-      setShowAuthModal(false);
-      Alert.alert('Welcome!', `Logged in successfully as ${res.data.name || 'Customer'}`);
-    } catch (err) {
-      Alert.alert('Login Failed', err.message || 'Invalid credentials');
-    } finally {
-      setIsLoggingIn(false);
+  const handleAuthSubmit = async () => {
+    if (isRegisterMode) {
+      if (!registerName.trim()) {
+        Alert.alert('Name Required', 'Please enter your full name');
+        return;
+      }
+      if (!loginId.trim() || loginId.replace(/\D/g, '').length < 10) {
+        Alert.alert('Phone Required', 'Please enter a valid 10-digit mobile number');
+        return;
+      }
+      if (!loginPass.trim() || loginPass.length < 4) {
+        Alert.alert('Password Required', 'Please enter a password (at least 4 characters)');
+        return;
+      }
+      setIsLoggingIn(true);
+      try {
+        const res = await CustomerAuthService.register({
+          name: registerName.trim(),
+          mobile: loginId.trim(),
+          password: loginPass.trim(),
+          address: registerAddress.trim(),
+          city: custCity.trim()
+        });
+        const savedUser = res.data || { name: registerName.trim(), mobile: loginId.trim() };
+        setUser(savedUser);
+        setCustName(savedUser.name || registerName.trim());
+        setCustPhone(savedUser.mobile || loginId.trim());
+        if (registerAddress.trim()) setCustAddress(registerAddress.trim());
+        setShowAuthModal(false);
+        Alert.alert('Account Created!', `Welcome to KrisiMarg, ${savedUser.name || 'Customer'}!`);
+      } catch (err) {
+        Alert.alert('Registration Failed', err.message || 'Could not register. Please try logging in if you already have an account.');
+      } finally {
+        setIsLoggingIn(false);
+      }
+    } else {
+      if (!loginId.trim() || !loginPass.trim()) {
+        Alert.alert('Required', 'Please enter your Mobile Number or Email, and Password.');
+        return;
+      }
+      setIsLoggingIn(true);
+      try {
+        const res = await CustomerAuthService.login(loginId.trim(), loginPass.trim());
+        setUser(res.data);
+        setCustName(res.data?.name || '');
+        setCustPhone(res.data?.mobile || '');
+        if (res.data?.address) setCustAddress(res.data.address);
+        setShowAuthModal(false);
+        Alert.alert('Welcome!', `Logged in successfully as ${res.data?.name || 'Customer'}`);
+      } catch (err) {
+        Alert.alert('Login Failed', err.message || 'Invalid credentials. Please check phone/password.');
+      } finally {
+        setIsLoggingIn(false);
+      }
     }
   };
 
@@ -497,7 +537,26 @@ export default function App() {
             {user ? (
               <TouchableOpacity
                 style={styles.profileAvatar}
-                onPress={() => Alert.alert('User Profile', `Name: ${user.name}\nPhone: ${user.mobile}`)}
+                onPress={() => {
+                  Alert.alert(
+                    user.name || 'Customer Account',
+                    `Phone: ${user.mobile || 'N/A'}\nEmail: ${user.email || 'N/A'}\nStatus: Active Customer`,
+                    [
+                      { text: 'Close', style: 'cancel' },
+                      {
+                        text: 'Logout',
+                        style: 'destructive',
+                        onPress: async () => {
+                          await CustomerAuthService.clearAuth();
+                          setUser(null);
+                          setCustName('');
+                          setCustPhone('');
+                          Alert.alert('Logged Out', 'You have been signed out.');
+                        }
+                      }
+                    ]
+                  );
+                }}
               >
                 <Text style={styles.profileAvatarText}>{user.name ? user.name[0].toUpperCase() : 'U'}</Text>
               </TouchableOpacity>
@@ -1224,7 +1283,7 @@ export default function App() {
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* ================= CUSTOMER LOGIN MODAL ================= */}
+      {/* ================= CUSTOMER LOGIN / SIGN UP MODAL ================= */}
       <Modal visible={showAuthModal} animationType="slide" transparent>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -1232,41 +1291,77 @@ export default function App() {
         >
           <View style={styles.drawerCard}>
             <View style={styles.drawerHeaderRow}>
-              <Text style={styles.drawerHeading}>Customer Sign In</Text>
+              <Text style={styles.drawerHeading}>{isRegisterMode ? 'Create Customer Account' : 'Customer Sign In'}</Text>
               <TouchableOpacity onPress={() => setShowAuthModal(false)}>
                 <Ionicons name="close" size={22} color="#64748b" />
               </TouchableOpacity>
             </View>
 
             <Text style={styles.authNoticeText}>
-              Log in with your 10-digit Phone Number OR Email Address (NO OTP required).
+              {isRegisterMode
+                ? 'Sign up in 30 seconds to track live orders and save delivery address.'
+                : 'Log in with your 10-digit Phone Number or Email (NO OTP required).'}
             </Text>
+
+            {isRegisterMode && (
+              <TextInput
+                style={styles.modalTextInput}
+                placeholder="Full Name *"
+                value={registerName}
+                onChangeText={setRegisterName}
+              />
+            )}
 
             <TextInput
               style={styles.modalTextInput}
-              placeholder="Mobile Number or Email"
+              placeholder={isRegisterMode ? "Mobile Number (10 digits) *" : "Mobile Number or Email *"}
+              keyboardType={isRegisterMode ? "phone-pad" : "default"}
               autoCapitalize="none"
+              maxLength={isRegisterMode ? 10 : undefined}
               value={loginId}
               onChangeText={setLoginId}
             />
+
             <TextInput
               style={styles.modalTextInput}
-              placeholder="Password"
+              placeholder="Password *"
               secureTextEntry
               value={loginPass}
               onChangeText={setLoginPass}
             />
 
+            {isRegisterMode && (
+              <TextInput
+                style={styles.modalTextInput}
+                placeholder="Delivery Address / Colony (Optional)"
+                value={registerAddress}
+                onChangeText={setRegisterAddress}
+              />
+            )}
+
             <TouchableOpacity
               style={styles.submitOrderButton}
               disabled={isLoggingIn}
-              onPress={handleLogin}
+              onPress={handleAuthSubmit}
             >
               {isLoggingIn ? (
                 <ActivityIndicator color="#ffffff" />
               ) : (
-                <Text style={styles.submitOrderButtonText}>Sign In →</Text>
+                <Text style={styles.submitOrderButtonText}>
+                  {isRegisterMode ? 'Create Account →' : 'Sign In →'}
+                </Text>
               )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={{ marginTop: 14, paddingVertical: 8, alignItems: 'center' }}
+              onPress={() => setIsRegisterMode(!isRegisterMode)}
+            >
+              <Text style={{ color: '#0b5e28', fontWeight: '600', fontSize: 13 }}>
+                {isRegisterMode
+                  ? 'Already have an account? Sign In'
+                  : "Don't have an account? Create an Account"}
+              </Text>
             </TouchableOpacity>
           </View>
         </KeyboardAvoidingView>

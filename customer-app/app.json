@@ -2,6 +2,7 @@
   "expo": {
     "name": "KrisiMarg Customer",
     "slug": "krisimarg-customer",
+    "owner": "apchaudhary6695s-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -31,6 +32,11 @@
     },
     "web": {
       "favicon": "./assets/icon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "ae601b25-0823-45da-92c8-4e2359ec1f75"
+      }
     }
   }
 }
