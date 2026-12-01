@@ -23,7 +23,7 @@ export interface CustomerOrder {
   totalAmount: number;
   paymentMethod: string;
   paymentStatus: string;
-  status: 'pending' | 'confirmed' | 'out_for_delivery' | 'delivered' | 'cancelled';
+  status: 'pending' | 'confirmed' | 'packed' | 'out_for_delivery' | 'delivered' | 'cancelled';
   notes?: string;
   createdAt: string;
 }

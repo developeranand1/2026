@@ -16,7 +16,10 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "KrisiMarg needs your GPS location to auto-detect your delivery and service address."
+      }
     },
     "android": {
       "package": "com.krisimarg.customer",
@@ -27,9 +30,19 @@
       },
       "permissions": [
         "android.permission.INTERNET",
-        "android.permission.ACCESS_NETWORK_STATE"
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow KrisiMarg to auto-detect your delivery and service address."
+        }
+      ]
+    ],
     "web": {
       "favicon": "./assets/icon.png"
     },

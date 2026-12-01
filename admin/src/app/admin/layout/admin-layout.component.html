@@ -20,7 +20,17 @@
 
 
     <nav class="sidebar-nav">
-      <div class="nav-section-title">MAIN NAVIGATION</div>
+      <div class="nav-section-title">CUSTOMER APP & STORE</div>
+
+      <a routerLink="/admin/store" (click)="navigateTo('/admin/store')" routerLinkActive="active" class="nav-item">
+        <i class="bi bi-shop-window nav-icon text-success"></i>
+        <span>Store Products & Gateways</span>
+      </a>
+
+      <a [routerLink]="['/admin/store']" [queryParams]="{ tab: 'customers' }" class="nav-item">
+        <i class="bi bi-person-vcard-fill nav-icon text-primary"></i>
+        <span>App Customers</span>
+      </a>
 
       <a routerLink="/admin/orders" (click)="navigateTo('/admin/orders')" routerLinkActive="active" class="nav-item">
         <i class="bi bi-cart-check-fill nav-icon text-warning"></i>
@@ -29,8 +39,10 @@
 
       <a routerLink="/admin/services" (click)="navigateTo('/admin/services')" routerLinkActive="active" class="nav-item">
         <i class="bi bi-tools nav-icon text-info"></i>
-        <span>Services (Ambulance/Bike)</span>
+        <span>Service Bookings</span>
       </a>
+
+      <div class="nav-section-title mt-3">MAIN NAVIGATION</div>
 
       <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
         <i class="bi bi-grid-1x2-fill nav-icon"></i>

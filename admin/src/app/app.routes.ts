@@ -20,6 +20,7 @@ import { FieldWorkManagementComponent } from './admin/field-work/field-work-mana
 import { ExpenseManagementComponent } from './admin/expenses/expense-management.component';
 import { OrderManagementComponent } from './admin/orders/order-management.component';
 import { ServiceManagementComponent } from './admin/services/service-management.component';
+import { StoreCatalogComponent } from './admin/store-catalog/store-catalog.component';
 
 export const routes: Routes = [
   {
@@ -162,6 +163,10 @@ export const routes: Routes = [
       {
         path: 'services',
         component: ServiceManagementComponent
+      },
+      {
+        path: 'store',
+        component: StoreCatalogComponent
       }
     ]
   },

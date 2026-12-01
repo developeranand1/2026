@@ -1,4 +1,6 @@
+const mongoose = require("mongoose");
 const ServiceBooking = require("../models/ServiceBooking");
+const StoreCustomer = require("../models/StoreCustomer");
 const { getIsConnected, connectDB } = require("../config/db");
 
 let inMemoryBookings = [];
@@ -14,22 +16,28 @@ const checkDB = async () => {
 };
 
 /**
- * Customer creates on-demand service booking (Electrician, Ambulance, Bike, Doctor)
+ * Customer creates on-demand service booking (Dynamic types: Electrician, Doctor, Ambulance, Bike, Car, etc.)
  */
 exports.createBooking = async (req, res) => {
     try {
         await checkDB();
 
         const {
+            storeCustomer,
             serviceType,
+            serviceTitle,
             customerName,
             customerMobile,
             customerEmail,
             city,
             address,
+            location,
             preferredTime,
             description,
-            isEmergency
+            isEmergency,
+            estimatedFee,
+            paymentMethod,
+            paymentStatus
         } = req.body;
 
         if (!serviceType || !customerName || !customerMobile || !address) {
@@ -39,33 +47,50 @@ exports.createBooking = async (req, res) => {
             });
         }
 
-        const validTypes = ["electrician", "ambulance", "bike", "doctor", "tractor"];
-        if (!validTypes.includes(serviceType.toLowerCase())) {
-            return res.status(400).json({
-                success: false,
-                message: `Invalid service type. Must be one of: ${validTypes.join(", ")}`
-            });
-        }
+        const cleanType = serviceType.toString().toLowerCase().trim();
 
         const newBooking = {
-            bookingId: `${serviceType.substring(0, 3).toUpperCase()}${Date.now()}`,
-            serviceType: serviceType.toLowerCase(),
+            bookingId: `${cleanType.substring(0, 3).toUpperCase()}${Date.now()}`,
+            storeCustomer: storeCustomer && mongoose.Types.ObjectId.isValid(storeCustomer) ? storeCustomer : undefined,
+            serviceType: cleanType,
+            serviceTitle: (serviceTitle || cleanType).trim(),
             customerName: customerName.trim(),
             customerMobile: customerMobile.trim(),
             customerEmail: (customerEmail || "").trim(),
             city: (city || "Local Area").trim(),
             address: address.trim(),
+            location: location || {},
             preferredTime: preferredTime || "24 Hours Instant Service",
             description: description || "",
-            isEmergency: Boolean(isEmergency || serviceType.toLowerCase() === "ambulance"),
+            isEmergency: Boolean(isEmergency || cleanType === "ambulance"),
+            estimatedFee: Number(estimatedFee) || 0,
+            paymentMethod: paymentMethod || "Pay After Service",
+            paymentStatus: paymentStatus || "pending",
             status: "pending"
         };
 
         if (getIsConnected()) {
+            let custDoc = null;
+            if (newBooking.storeCustomer) {
+                custDoc = await StoreCustomer.findById(newBooking.storeCustomer);
+            } else {
+                custDoc = await StoreCustomer.findOne({ phone: newBooking.customerMobile });
+                if (custDoc) newBooking.storeCustomer = custDoc._id;
+            }
+
             const booking = await ServiceBooking.create(newBooking);
+
+            if (custDoc) {
+                custDoc.totalBookings = (custDoc.totalBookings || 0) + 1;
+                if (location && location.latitude && location.longitude) {
+                    custDoc.location = { ...location, updatedAt: new Date() };
+                }
+                await custDoc.save();
+            }
+
             return res.status(201).json({
                 success: true,
-                message: `${serviceType.toUpperCase()} service booked successfully! Our coordinator will contact you immediately.`,
+                message: `${cleanType.toUpperCase()} service booked successfully! Our coordinator will contact you immediately.`,
                 data: booking
             });
         } else {
@@ -73,7 +98,7 @@ exports.createBooking = async (req, res) => {
             inMemoryBookings.unshift(fallbackBooking);
             return res.status(201).json({
                 success: true,
-                message: `${serviceType.toUpperCase()} service booked successfully! (Stored in local state)`,
+                message: `${cleanType.toUpperCase()} service booked successfully! (Stored in local state)`,
                 data: fallbackBooking
             });
         }
@@ -87,13 +112,13 @@ exports.createBooking = async (req, res) => {
 };
 
 /**
- * Get all service bookings (for Admin Portal)
+ * Get all service bookings (for Admin Portal & Customer Booking History)
  */
 exports.getAllBookings = async (req, res) => {
     try {
         await checkDB();
 
-        const { serviceType, status, emergency, search, page = 1, limit = 50 } = req.query;
+        const { serviceType, status, emergency, search, customerMobile, customerEmail, page = 1, limit = 50 } = req.query;
 
         if (getIsConnected()) {
             const filter = {};
@@ -105,6 +130,13 @@ exports.getAllBookings = async (req, res) => {
             }
             if (emergency === "true") {
                 filter.isEmergency = true;
+            }
+            if (customerMobile) {
+                const digits = customerMobile.toString().replace(/\D/g, "").slice(-10);
+                filter.customerMobile = { $regex: digits || customerMobile, $options: "i" };
+            }
+            if (customerEmail) {
+                filter.customerEmail = customerEmail.toString().trim().toLowerCase();
             }
             if (search) {
                 filter.$or = [
@@ -138,6 +170,13 @@ exports.getAllBookings = async (req, res) => {
             if (emergency === "true") {
                 results = results.filter(b => b.isEmergency);
             }
+            if (customerMobile) {
+                const digits = customerMobile.toString().replace(/\D/g, "").slice(-10);
+                results = results.filter(b => (b.customerMobile || "").includes(digits));
+            }
+            if (customerEmail) {
+                results = results.filter(b => (b.customerEmail || "").toLowerCase() === customerEmail.toLowerCase());
+            }
             if (search) {
                 const s = search.toLowerCase();
                 results = results.filter(b =>
@@ -170,7 +209,7 @@ exports.updateBookingStatus = async (req, res) => {
         await checkDB();
 
         const { id } = req.params;
-        const { status, assignedPartner, estimatedFee } = req.body;
+        const { status, assignedPartner, estimatedFee, paymentStatus } = req.body;
 
         if (getIsConnected()) {
             const booking = await ServiceBooking.findById(id);
@@ -184,6 +223,7 @@ exports.updateBookingStatus = async (req, res) => {
             if (status) booking.status = status;
             if (assignedPartner) booking.assignedPartner = assignedPartner;
             if (estimatedFee !== undefined) booking.estimatedFee = estimatedFee;
+            if (paymentStatus) booking.paymentStatus = paymentStatus;
 
             await booking.save();
 
@@ -198,6 +238,7 @@ exports.updateBookingStatus = async (req, res) => {
                 if (status) inMemoryBookings[idx].status = status;
                 if (assignedPartner) inMemoryBookings[idx].assignedPartner = assignedPartner;
                 if (estimatedFee !== undefined) inMemoryBookings[idx].estimatedFee = estimatedFee;
+                if (paymentStatus) inMemoryBookings[idx].paymentStatus = paymentStatus;
                 return res.json({
                     success: true,
                     message: `Booking status updated to ${inMemoryBookings[idx].status}`,

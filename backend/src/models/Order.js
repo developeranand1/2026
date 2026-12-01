@@ -1,11 +1,13 @@
 const mongoose = require("mongoose");
 
 const orderItemSchema = new mongoose.Schema({
+    productId: { type: String, default: "" },
     name: { type: String, required: true },
     category: { type: String, default: "Dairy & Grocery" },
     quantity: { type: Number, required: true, default: 1 },
     unit: { type: String, default: "unit" },
-    price: { type: Number, required: true }
+    price: { type: Number, required: true },
+    image: { type: String, default: "" }
 }, { _id: false });
 
 const orderSchema = new mongoose.Schema(
@@ -16,6 +18,12 @@ const orderSchema = new mongoose.Schema(
         },
 
         // Customer details
+        storeCustomer: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "StoreCustomer",
+            required: false
+        },
+
         customerName: {
             type: String,
             required: true,
@@ -46,19 +54,35 @@ const orderSchema = new mongoose.Schema(
             default: "Local Area"
         },
 
-        // Preferred delivery slot (as per note: 6-9 AM, 4-11 PM, 24 Hours)
+        location: {
+            latitude: { type: Number, default: null },
+            longitude: { type: Number, default: null },
+            formattedAddress: { type: String, default: "" }
+        },
+
+        // Dynamic delivery slot configured in Admin
         deliverySlot: {
             type: String,
-            enum: [
-                "6:00 AM - 9:00 AM",
-                "4:00 PM - 11:00 PM",
-                "24 Hours Instant Service"
-            ],
             default: "6:00 AM - 9:00 AM"
         },
 
-        // Ordered items (Milk, Dahi, Vegetables, Ghee, etc.)
+        // Ordered items (Store products, Milk, Dahi, Vegetables, Ghee, etc.)
         items: [orderItemSchema],
+
+        subtotalAmount: {
+            type: Number,
+            default: 0
+        },
+
+        deliveryFee: {
+            type: Number,
+            default: 0
+        },
+
+        gatewayFee: {
+            type: Number,
+            default: 0
+        },
 
         totalAmount: {
             type: Number,
@@ -68,14 +92,25 @@ const orderSchema = new mongoose.Schema(
 
         paymentMethod: {
             type: String,
-            enum: ["COD", "Online UPI", "Razorpay", "Mandi Escrow"],
             default: "COD"
+        },
+
+        paymentGatewayCode: {
+            type: String,
+            default: "cod"
         },
 
         paymentStatus: {
             type: String,
-            enum: ["pending", "paid", "failed"],
+            enum: ["pending", "paid", "failed", "verification_pending"],
             default: "pending"
+        },
+
+        paymentDetails: {
+            transactionId: { type: String, default: "" },
+            razorpayOrderId: { type: String, default: "" },
+            razorpayPaymentId: { type: String, default: "" },
+            upiRef: { type: String, default: "" }
         },
 
         status: {
@@ -83,6 +118,7 @@ const orderSchema = new mongoose.Schema(
             enum: [
                 "pending",
                 "confirmed",
+                "packed",
                 "out_for_delivery",
                 "delivered",
                 "cancelled"
@@ -117,11 +153,10 @@ const orderSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
-orderSchema.pre("save", function (next) {
+orderSchema.pre("save", function () {
     if (!this.orderId) {
         this.orderId = `ORD${Date.now()}`;
     }
-    next();
 });
 
 module.exports = mongoose.model("Order", orderSchema);

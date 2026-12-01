@@ -1,0 +1,862 @@
+<div class="container-fluid py-3">
+  <!-- Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h4 class="fw-bold mb-1 text-dark">
+        <i class="bi bi-shop-window text-success me-2"></i>Customer App Storefront & Dynamic Config
+      </h4>
+      <p class="text-muted small mb-0">
+        Manage Zepto-style Store Products, Categories & Subcategories (with Cloudinary Upload), 24/7 Services & Payment Gateways. Existing Crop Listings remain separate and untouched.
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-danger btn-sm" (click)="clearAllTestingData()">
+        <i class="bi bi-trash3 me-1"></i>Clear Testing Data
+      </button>
+      <button class="btn btn-outline-secondary btn-sm" (click)="restoreDefaultSamples()">
+        <i class="bi bi-magic me-1"></i>Restore Samples
+      </button>
+      <button class="btn btn-outline-success btn-sm" (click)="loadAllData()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Refresh Data
+      </button>
+    </div>
+  </div>
+
+  <!-- Sub Navigation Tabs -->
+  <ul class="nav nav-pills bg-white p-2 rounded-3 shadow-sm mb-4 gap-2">
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'products'" (click)="activeTab = 'products'">
+        <i class="bi bi-box-seam me-1"></i>Store Products ({{ products.length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'categories'" (click)="activeTab = 'categories'">
+        <i class="bi bi-diagram-3 me-1"></i>Categories & Subcategories ({{ categories.length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'services'" (click)="activeTab = 'services'">
+        <i class="bi bi-tools me-1"></i>Other Services Catalog ({{ services.length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'customers'" (click)="activeTab = 'customers'">
+        <i class="bi bi-people-fill me-1"></i>App Customers ({{ customers.length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'settings'" (click)="activeTab = 'settings'">
+        <i class="bi bi-credit-card-2-front me-1"></i>Payment Gateways & Store Settings
+      </button>
+    </li>
+  </ul>
+
+  <!-- ================= TAB 1: STORE PRODUCTS (ZEPTO STYLE) ================= -->
+  @if (activeTab === 'products') {
+    <div class="card border-0 shadow-sm rounded-3">
+      <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            style="width: 240px"
+            placeholder="Search store product or brand..."
+            [(ngModel)]="productSearch"
+          />
+          <select class="form-select form-select-sm" style="width: 200px" [(ngModel)]="filterCategory">
+            <option value="all">All Store Categories</option>
+            @for (c of categories; track c._id) {
+              <option [value]="c._id">{{ c.name }}</option>
+            }
+          </select>
+        </div>
+        <button class="btn btn-success btn-sm fw-semibold" (click)="openAddProduct()">
+          <i class="bi bi-plus-circle me-1"></i>Add Zepto-Style Product
+        </button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Product</th>
+              <th>Category / Subcategory</th>
+              <th>Pack / Unit</th>
+              <th>Pricing (MRP / Sell)</th>
+              <th>Stock & ETA</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (filteredProducts.length === 0) {
+              <tr>
+                <td colspan="7" class="text-center py-4 text-muted">No store products found. Click "Add Zepto-Style Product" to create one.</td>
+              </tr>
+            }
+            @for (p of filteredProducts; track p._id) {
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <img [src]="p.image" alt="Product" class="rounded border" style="width: 48px; height: 48px; object-fit: cover;" />
+                    <div>
+                      <div class="fw-semibold text-dark">{{ p.name }}</div>
+                      <div class="small text-muted">{{ p.hindiName }} • <span class="text-success">{{ p.brand || 'KrisiMarg Fresh' }}</span></div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge bg-success-subtle text-success">{{ p.categoryName || 'Uncategorized' }}</span>
+                  @if (p.subcategoryName) {
+                    <div class="small text-muted mt-1">{{ p.subcategoryName }}</div>
+                  }
+                </td>
+                <td><span class="fw-medium">{{ p.unit }}</span></td>
+                <td>
+                  <div class="fw-bold text-success">{{ p.sellingPrice | currency:'INR':'symbol':'1.0-0' }}</div>
+                  <div class="small text-muted">
+                    <span class="text-decoration-line-through">{{ p.mrp | currency:'INR':'symbol':'1.0-0' }}</span>
+                    @if (p.discountPercent) {
+                      <span class="badge bg-danger ms-1">{{ p.discountPercent }}% OFF</span>
+                    }
+                  </div>
+                </td>
+                <td>
+                  <div class="small fw-semibold">{{ p.stockQuantity ?? 100 }} units</div>
+                  <div class="small text-muted"><i class="bi bi-lightning-charge text-warning"></i> {{ p.deliveryTime || '15 mins' }}</div>
+                </td>
+                <td>
+                  <span class="badge" [class.bg-success]="p.isActive && p.isInStock" [class.bg-secondary]="!p.isActive || !p.isInStock">
+                    {{ p.isActive && p.isInStock ? 'LIVE IN STOCK' : 'HIDDEN / OOS' }}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <button class="btn btn-sm btn-outline-primary me-1" (click)="openEditProduct(p)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deleteProduct(p)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- ================= TAB 2: CATEGORIES & SUBCATEGORIES ================= -->
+  @if (activeTab === 'categories') {
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0">Store Categories & Nested Subcategories</h5>
+      <button class="btn btn-success btn-sm" (click)="openAddCategory()">
+        <i class="bi bi-plus-circle me-1"></i>Add Store Category
+      </button>
+    </div>
+
+    <div class="row g-3">
+      @for (cat of categories; track cat._id) {
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm h-100 rounded-3">
+            <div class="card-body">
+              <div class="d-flex align-items-start justify-content-between mb-3">
+                <div class="d-flex align-items-center gap-3">
+                  <img
+                    [src]="cat.image || 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=200&q=80'"
+                    class="rounded-3 border"
+                    style="width: 58px; height: 58px; object-fit: cover;"
+                  />
+                  <div>
+                    <h6 class="fw-bold mb-0">{{ cat.name }}</h6>
+                    <div class="small text-muted">{{ cat.hindiName }} • Icon: <code>{{ cat.iconName }}</code></div>
+                    <span class="badge mt-1" [class.bg-success-subtle]="cat.isActive" [class.text-success]="cat.isActive" [class.bg-secondary]="!cat.isActive">
+                      {{ cat.isActive ? 'Active' : 'Disabled' }} (Order: {{ cat.displayOrder }})
+                    </span>
+                  </div>
+                </div>
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-success" title="Add Subcategory" (click)="openAddSubcategory(cat)">
+                    <i class="bi bi-plus-lg"></i> Sub
+                  </button>
+                  <button class="btn btn-outline-primary" (click)="openEditCategory(cat)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-outline-danger" (click)="deleteCategory(cat)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Subcategories List -->
+              <div class="border-top pt-2">
+                <div class="small fw-semibold text-muted mb-2">Subcategories ({{ cat.subcategories?.length || 0 }})</div>
+                <div class="d-flex flex-wrap gap-2">
+                  @for (sub of cat.subcategories || []; track sub._id) {
+                    <div class="d-flex align-items-center gap-2 bg-light border rounded-pill px-3 py-1">
+                      @if (sub.image) {
+                        <img [src]="sub.image" class="rounded-circle" style="width: 22px; height: 22px; object-fit: cover;" />
+                      }
+                      <span class="small fw-medium">{{ sub.name }}</span>
+                      <button class="btn btn-link btn-sm p-0 text-primary" (click)="openEditSubcategory(sub)">
+                        <i class="bi bi-pencil-fill" style="font-size: 11px;"></i>
+                      </button>
+                      <button class="btn btn-link btn-sm p-0 text-danger" (click)="deleteSubcategory(sub)">
+                        <i class="bi bi-x-circle-fill" style="font-size: 12px;"></i>
+                      </button>
+                    </div>
+                  }
+                  @if (!cat.subcategories || cat.subcategories.length === 0) {
+                    <span class="text-muted small">No subcategories yet. Click "+ Sub" to add.</span>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ================= TAB 3: DYNAMIC SERVICES CATALOG ================= -->
+  @if (activeTab === 'services') {
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="fw-bold mb-0">24/7 On-Demand Services & Other Services</h5>
+        <div class="small text-muted">Configure Electrician, Doctor, Ambulance, Bike, Car or add any new service shown in Customer App.</div>
+      </div>
+      <button class="btn btn-success btn-sm" (click)="openAddService()">
+        <i class="bi bi-plus-circle me-1"></i>Add New Service
+      </button>
+    </div>
+
+    <div class="row g-3">
+      @for (srv of services; track srv._id) {
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm h-100 rounded-3 overflow-hidden">
+            @if (srv.image) {
+              <img [src]="srv.image" class="card-img-top" style="height: 150px; object-fit: cover;" />
+            }
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="badge text-white" [style.backgroundColor]="srv.color || '#0284c7'">{{ srv.tag }}</span>
+                <span class="badge" [class.bg-success]="srv.isActive" [class.bg-secondary]="!srv.isActive">
+                  {{ srv.isActive ? 'ACTIVE' : 'HIDDEN' }}
+                </span>
+              </div>
+              <h6 class="fw-bold mb-1">{{ srv.title }}</h6>
+              <div class="small text-muted mb-2">{{ srv.hindiTitle }} • Type: <code>{{ srv.serviceType }}</code></div>
+              <p class="small text-secondary mb-2">{{ srv.description }}</p>
+              <div class="fw-bold text-success small mb-3">{{ srv.chargeLabel || 'Pay on Inspection' }} (Base: ₹{{ srv.baseCharge || 0 }})</div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-primary flex-fill" (click)="openEditService(srv)">
+                  <i class="bi bi-pencil me-1"></i>Edit
+                </button>
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteServiceItem(srv)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ================= TAB 4: REGISTERED APP CUSTOMERS ================= -->
+  @if (activeTab === 'customers') {
+    <div class="card border-0 shadow-sm rounded-3">
+      <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h6 class="fw-bold mb-0"><i class="bi bi-person-vcard text-success me-2"></i>Registered Store Customers (Separate Customer Schema)</h6>
+          <div class="small text-muted">Shows App registered Name, Email, Phone, Auto-Fetched GPS Location, Orders & Bookings count.</div>
+        </div>
+        <div class="d-flex gap-2">
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            style="width: 240px;"
+            placeholder="Search name, phone or email..."
+            [(ngModel)]="customerSearch"
+            (keyup.enter)="loadCustomers()"
+          />
+          <button class="btn btn-sm btn-success" (click)="loadCustomers()">Search</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Customer Name</th>
+              <th>Phone & Email</th>
+              <th>Saved Address & City</th>
+              <th>Auto GPS Location</th>
+              <th>Orders / Bookings</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (customers.length === 0) {
+              <tr>
+                <td colspan="7" class="text-center py-4 text-muted">No app customers registered yet.</td>
+              </tr>
+            }
+            @for (c of customers; track c._id) {
+              <tr>
+                <td>
+                  <div class="fw-bold text-dark">{{ c.name }}</div>
+                  <div class="small text-muted">Joined: {{ c.createdAt | date:'shortDate' }}</div>
+                </td>
+                <td>
+                  <div class="small fw-semibold"><i class="bi bi-telephone text-success me-1"></i>{{ c.phone }}</div>
+                  <div class="small text-muted"><i class="bi bi-envelope me-1"></i>{{ c.email }}</div>
+                </td>
+                <td>
+                  <div class="small text-dark" style="max-width: 240px;">{{ c.address || 'Not provided' }}</div>
+                  <div class="small text-muted">{{ c.city }} {{ c.pincode }}</div>
+                  @if (c.addresses?.length) {
+                    <div class="small text-primary fw-semibold mt-1">
+                      {{ c.addresses.length }} Saved Addresses (@for (a of c.addresses; track a._id; let last = $last) { {{ a.label }}{{ !last ? ',' : '' }} })
+                    </div>
+                  }
+                </td>
+                <td>
+                  @if (c.location?.latitude && c.location?.longitude) {
+                    <a
+                      [href]="'https://maps.google.com/?q=' + c.location.latitude + ',' + c.location.longitude"
+                      target="_blank"
+                      class="btn btn-sm btn-outline-info py-0 px-2"
+                    >
+                      <i class="bi bi-geo-alt-fill me-1"></i>View GPS Map
+                    </a>
+                    <div class="small text-muted mt-1">{{ c.location.latitude | number:'1.4-4' }}, {{ c.location.longitude | number:'1.4-4' }}</div>
+                  } @else {
+                    <span class="small text-muted">No GPS fetched</span>
+                  }
+                </td>
+                <td>
+                  <span class="badge bg-success-subtle text-success me-1">{{ c.totalOrders || 0 }} Orders</span>
+                  <span class="badge bg-info-subtle text-info">{{ c.totalBookings || 0 }} Services</span>
+                </td>
+                <td>
+                  <span class="badge" [class.bg-success]="c.isActive" [class.bg-danger]="!c.isActive">
+                    {{ c.isActive ? 'ACTIVE' : 'BLOCKED' }}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <button class="btn btn-sm btn-outline-warning me-1" (click)="toggleCustomer(c)" [title]="c.isActive ? 'Block Customer' : 'Activate Customer'">
+                    <i class="bi" [class.bi-lock]="c.isActive" [class.bi-unlock]="!c.isActive"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deleteCustomerRecord(c)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- ================= TAB 5: PAYMENT GATEWAYS & DYNAMIC STORE CONFIG ================= -->
+  @if (activeTab === 'settings' && config) {
+    <div class="row g-4">
+      <!-- Payment Gateways Editor -->
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-3">
+          <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h6 class="fw-bold mb-0"><i class="bi bi-credit-card text-success me-2"></i>Dynamic Payment Gateways (Customer App)</h6>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-primary" (click)="setRecommendedRazorpayCodGateways()">
+                Use Razorpay + COD Only
+              </button>
+              <button class="btn btn-sm btn-outline-success" (click)="addPaymentGateway()">
+                <i class="bi bi-plus-circle me-1"></i>Add Payment Option
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            @for (gw of config.paymentGateways; track gw.id; let i = $index) {
+              <div class="border rounded-3 p-3 mb-3 bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" [(ngModel)]="gw.isEnabled" />
+                    <label class="form-check-label fw-bold">{{ gw.title }} ({{ gw.code.toUpperCase() }})</label>
+                  </div>
+                  <button class="btn btn-sm btn-outline-danger" (click)="removePaymentGateway(i)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+
+                <div class="row g-2">
+                  <div class="col-md-4">
+                    <label class="form-label small mb-1">Gateway Code</label>
+                    <select class="form-select form-select-sm" [(ngModel)]="gw.code">
+                      <option value="upi">upi (Direct UPI App)</option>
+                      <option value="razorpay">razorpay (Cards/UPI/Net)</option>
+                      <option value="card">card (Debit/Credit)</option>
+                      <option value="netbanking">netbanking</option>
+                      <option value="cod">cod (Cash on Delivery)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small mb-1">Display Title</label>
+                    <input type="text" class="form-control form-control-sm" [(ngModel)]="gw.title" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small mb-1">Extra Fee (₹)</label>
+                    <input type="number" class="form-control form-control-sm" [(ngModel)]="gw.extraFee" />
+                  </div>
+                  <div class="col-md-12">
+                    <label class="form-label small mb-1">Subtitle / Customer Note</label>
+                    <input type="text" class="form-control form-control-sm" [(ngModel)]="gw.subtitle" />
+                  </div>
+                  @if (gw.code === 'upi') {
+                    <div class="col-md-6">
+                      <label class="form-label small mb-1">Merchant UPI ID (VPA)</label>
+                      <input type="text" class="form-control form-control-sm" placeholder="e.g. krisimarg@upi" [(ngModel)]="gw.upiId" />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small mb-1">Payee Merchant Name</label>
+                      <input type="text" class="form-control form-control-sm" [(ngModel)]="gw.merchantName" />
+                    </div>
+                  }
+                  @if (gw.code === 'razorpay') {
+                    <div class="col-md-4">
+                      <label class="form-label small mb-1">Mode</label>
+                      <select class="form-select form-select-sm" [(ngModel)]="gw.mode">
+                        <option value="test">Test Mode</option>
+                        <option value="live">Live Production</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small mb-1">Razorpay Key ID</label>
+                      <input type="text" class="form-control form-control-sm" [(ngModel)]="gw.publicKey" />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small mb-1">Razorpay Key Secret</label>
+                      <input type="password" class="form-control form-control-sm" [(ngModel)]="gw.secretKey" />
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Storefront Branding, Delivery Fee, Slots & Helplines -->
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-3 mb-3">
+          <div class="card-header bg-white py-3">
+            <h6 class="fw-bold mb-0"><i class="bi bi-truck text-success me-2"></i>Delivery Charges & App Banner</h6>
+          </div>
+          <div class="card-body">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label small mb-1">Store Name</label>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="config.storeName" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small mb-1">Top ETA Heading</label>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="config.deliveryTimeHeading" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small mb-1">Default City / Area</label>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="config.defaultCity" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small mb-1">Promo Badge Text</label>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="config.promoBadge" />
+              </div>
+              <div class="col-md-12">
+                <label class="form-label small mb-1">Promo Banner Title</label>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="config.promoTitle" />
+              </div>
+              <div class="col-md-12">
+                <label class="form-label small mb-1">Promo Banner Subtitle</label>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="config.promoSubtitle" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-1">Delivery Fee (₹)</label>
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="config.deliveryFee" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-1">Free Delivery Above</label>
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="config.freeDeliveryAbove" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-1">Min Order (₹)</label>
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="config.minOrderAmount" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery Slots -->
+        <div class="card border-0 shadow-sm rounded-3 mb-3">
+          <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0 small"><i class="bi bi-clock text-warning me-1"></i>Dynamic Delivery Slots</h6>
+            <button class="btn btn-sm btn-outline-success py-0" (click)="addDeliverySlot()">+ Slot</button>
+          </div>
+          <div class="card-body">
+            @for (slot of config.deliverySlots; track slot.id; let i = $index) {
+              <div class="input-group input-group-sm mb-2">
+                <input type="text" class="form-control" placeholder="Label" [(ngModel)]="slot.label" />
+                <input type="text" class="form-control" placeholder="Time" [(ngModel)]="slot.time" />
+                <button class="btn btn-outline-danger" (click)="removeDeliverySlot(i)"><i class="bi bi-x"></i></button>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Dynamic Helplines -->
+        <div class="card border-0 shadow-sm rounded-3 mb-3">
+          <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0 small"><i class="bi bi-telephone text-primary me-1"></i>24/7 Helpline Numbers</h6>
+            <button class="btn btn-sm btn-outline-success py-0" (click)="addHelpline()">+ Number</button>
+          </div>
+          <div class="card-body">
+            @for (hp of config.helplines; track $index; let i = $index) {
+              <div class="row g-1 mb-2 align-items-center">
+                <div class="col-4"><input type="text" class="form-control form-control-sm" placeholder="Label" [(ngModel)]="hp.label" /></div>
+                <div class="col-4"><input type="text" class="form-control form-control-sm" placeholder="+91 ..." [(ngModel)]="hp.display" /></div>
+                <div class="col-3"><input type="text" class="form-control form-control-sm" placeholder="91..." [(ngModel)]="hp.raw" /></div>
+                <div class="col-1"><button class="btn btn-sm btn-outline-danger py-0 px-1" (click)="removeHelpline(i)">x</button></div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <button class="btn btn-success w-100 fw-bold py-2" [disabled]="isSavingConfig" (click)="saveStoreConfig()">
+          @if (isSavingConfig) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+          <i class="bi bi-cloud-check me-1"></i>Save & Publish Store Settings Live
+        </button>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- ================= PRODUCT MODAL (ZEPTO STYLE + CLOUDINARY UPLOAD) ================= -->
+@if (showProductModal) {
+  <div class="modal d-block" style="background: rgba(0,0,0,0.55); overflow-y: auto;">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title fw-bold">
+            {{ isEditProduct ? 'Edit Store Product' : 'Add New Zepto-Style Store Product' }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="showProductModal = false"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Product Name (English) *</label>
+              <input type="text" class="form-control" placeholder="e.g. Pure Desi A2 Cow Milk" [(ngModel)]="productForm.name" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Hindi / Local Subtitle</label>
+              <input type="text" class="form-control" placeholder="e.g. शुद्ध देसी गाय का दूध" [(ngModel)]="productForm.hindiName" />
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Brand</label>
+              <input type="text" class="form-control" placeholder="KrisiMarg Fresh" [(ngModel)]="productForm.brand" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Store Category *</label>
+              <select class="form-select" [(ngModel)]="productForm.category" (ngModelChange)="productForm.subcategory = ''">
+                <option value="">Select Category</option>
+                @for (cat of categories; track cat._id) {
+                  <option [value]="cat._id">{{ cat.name }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Subcategory</label>
+              <select class="form-select" [(ngModel)]="productForm.subcategory">
+                <option value="">-- Optional Subcategory --</option>
+                @for (sub of availableSubcategoriesForProduct; track sub._id) {
+                  <option [value]="sub._id">{{ sub.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Pack / Weight Unit *</label>
+              <input type="text" class="form-control" placeholder="1 Litre / 500 g" [(ngModel)]="productForm.unit" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">MRP (₹)</label>
+              <input type="number" class="form-control" [(ngModel)]="productForm.mrp" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Selling Price (₹) *
+                @if (computedDiscountPreview > 0) {
+                  <span class="badge bg-danger ms-1">{{ computedDiscountPreview }}% OFF</span>
+                }
+              </label>
+              <input type="number" class="form-control" [(ngModel)]="productForm.sellingPrice" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Stock Quantity</label>
+              <input type="number" class="form-control" [(ngModel)]="productForm.stockQuantity" />
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Delivery ETA</label>
+              <input type="text" class="form-control" placeholder="15 mins / Same Day" [(ngModel)]="productForm.deliveryTime" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Badge Label</label>
+              <input type="text" class="form-control" placeholder="FARM FRESH / BESTSELLER" [(ngModel)]="productForm.badgeText" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Max Order Qty / User</label>
+              <input type="number" class="form-control" [(ngModel)]="productForm.maxOrderQty" />
+            </div>
+
+            <!-- Cloudinary Image Upload & Multi-Gallery -->
+            <div class="col-12 border rounded-3 p-3 bg-light">
+              <label class="form-label fw-bold small mb-2">Product Primary Image (Upload from PC to Cloudinary OR Paste URL) *</label>
+              <div class="row g-2 align-items-center">
+                <div class="col-md-5">
+                  <input type="file" accept="image/*" class="form-control form-control-sm" (change)="onImageFileSelected($event, 'product')" />
+                </div>
+                <div class="col-md-7">
+                  <input type="text" class="form-control form-control-sm" placeholder="Or paste Cloudinary / Unsplash Image URL..." [(ngModel)]="productForm.image" />
+                </div>
+              </div>
+              @if (isUploading) {
+                <div class="small text-success mt-2"><span class="spinner-border spinner-border-sm me-1"></span>Uploading image to Cloudinary...</div>
+              }
+              @if (productForm.image) {
+                <div class="d-flex align-items-center gap-3 mt-2">
+                  <img [src]="productForm.image" class="rounded border shadow-sm" style="width: 72px; height: 72px; object-fit: cover;" />
+                  <div class="flex-fill">
+                    <div class="input-group input-group-sm">
+                      <input type="text" class="form-control" placeholder="Add extra gallery image URL..." [(ngModel)]="galleryUrlInput" />
+                      <button class="btn btn-outline-secondary" type="button" (click)="addGalleryImageUrl()">+ Gallery</button>
+                    </div>
+                    <div class="d-flex gap-2 mt-2 flex-wrap">
+                      @for (img of productForm.images || []; track $index; let idx = $index) {
+                        <div class="position-relative">
+                          <img [src]="img" class="rounded border" style="width: 40px; height: 40px; object-fit: cover;" />
+                          <button type="button" class="btn btn-danger btn-sm p-0 position-absolute top-0 end-0" style="width:16px;height:16px;font-size:10px;line-height:1;" (click)="removeGalleryImage(idx)">x</button>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Highlights / Shelf Life</label>
+              <input type="text" class="form-control" placeholder="Zero preservatives, chilled & hygienic" [(ngModel)]="productForm.highlights" />
+            </div>
+            <div class="col-md-6 d-flex align-items-end gap-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" [(ngModel)]="productForm.isInStock" />
+                <label class="form-check-label small fw-semibold">In Stock</label>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" [(ngModel)]="productForm.isActive" />
+                <label class="form-check-label small fw-semibold">Live on App</label>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" [(ngModel)]="productForm.isFeatured" />
+                <label class="form-check-label small fw-semibold">Featured</label>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Product Description</label>
+              <textarea class="form-control" rows="2" [(ngModel)]="productForm.description"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button class="btn btn-secondary" (click)="showProductModal = false">Cancel</button>
+          <button class="btn btn-success fw-bold" (click)="saveProduct()" [disabled]="isUploading">
+            {{ isEditProduct ? 'Update Product' : 'Save & Publish Product' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ================= CATEGORY MODAL ================= -->
+@if (showCatModal) {
+  <div class="modal d-block" style="background: rgba(0,0,0,0.55);">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow rounded-4">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title fw-bold">{{ isEditCat ? 'Edit Store Category' : 'Add Store Category' }}</h5>
+          <button type="button" class="btn-close btn-close-white" (click)="showCatModal = false"></button>
+        </div>
+        <div class="modal-body p-3">
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Category Name *</label>
+            <input type="text" class="form-control" [(ngModel)]="catForm.name" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Hindi Name</label>
+            <input type="text" class="form-control" [(ngModel)]="catForm.hindiName" />
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-7">
+              <label class="form-label small fw-semibold">App Vector Icon</label>
+              <select class="form-select" [(ngModel)]="catForm.iconName">
+                @for (ic of VECTOR_ICONS; track ic.name) {
+                  <option [value]="ic.name">{{ ic.label }} ({{ ic.name }})</option>
+                }
+              </select>
+            </div>
+            <div class="col-5">
+              <label class="form-label small fw-semibold">Display Order</label>
+              <input type="number" class="form-control" [(ngModel)]="catForm.displayOrder" />
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Category Image (Cloudinary Upload or URL)</label>
+            <input type="file" accept="image/*" class="form-control form-control-sm mb-1" (change)="onImageFileSelected($event, 'category')" />
+            <input type="text" class="form-control form-control-sm" placeholder="Image URL" [(ngModel)]="catForm.image" />
+          </div>
+          <div class="form-check form-switch mt-2">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="catForm.isActive" />
+            <label class="form-check-label small fw-semibold">Active in Customer App</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary btn-sm" (click)="showCatModal = false">Cancel</button>
+          <button class="btn btn-success btn-sm fw-bold" (click)="saveCategory()">Save Category</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ================= SUBCATEGORY MODAL ================= -->
+@if (showSubModal) {
+  <div class="modal d-block" style="background: rgba(0,0,0,0.55);">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow rounded-4">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title fw-bold">{{ isEditSub ? 'Edit Subcategory' : 'Add Store Subcategory' }}</h5>
+          <button type="button" class="btn-close btn-close-white" (click)="showSubModal = false"></button>
+        </div>
+        <div class="modal-body p-3">
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Parent Category *</label>
+            <select class="form-select" [(ngModel)]="subForm.category">
+              @for (c of categories; track c._id) {
+                <option [value]="c._id">{{ c.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Subcategory Name *</label>
+            <input type="text" class="form-control" [(ngModel)]="subForm.name" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Hindi Name</label>
+            <input type="text" class="form-control" [(ngModel)]="subForm.hindiName" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Subcategory Image (Upload / URL)</label>
+            <input type="file" accept="image/*" class="form-control form-control-sm mb-1" (change)="onImageFileSelected($event, 'subcategory')" />
+            <input type="text" class="form-control form-control-sm" placeholder="Image URL" [(ngModel)]="subForm.image" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary btn-sm" (click)="showSubModal = false">Cancel</button>
+          <button class="btn btn-success btn-sm fw-bold" (click)="saveSubcategory()">Save Subcategory</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ================= SERVICE CATALOG MODAL ================= -->
+@if (showSrvModal) {
+  <div class="modal d-block" style="background: rgba(0,0,0,0.55); overflow-y: auto;">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow rounded-4">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fw-bold">{{ isEditSrv ? 'Edit Service' : 'Add Other On-Demand Service' }}</h5>
+          <button type="button" class="btn-close btn-close-white" (click)="showSrvModal = false"></button>
+        </div>
+        <div class="modal-body p-3">
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Service Key Slug *</label>
+              <input type="text" class="form-control form-control-sm" placeholder="e.g. plumber, tractor, car" [(ngModel)]="srvForm.serviceType" [disabled]="isEditSrv" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Badge Tag</label>
+              <input type="text" class="form-control form-control-sm" placeholder="24/7 EMERGENCY" [(ngModel)]="srvForm.tag" />
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Service Title (English) *</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="srvForm.title" />
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Hindi Title</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="srvForm.hindiTitle" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Base Charge (₹)</label>
+              <input type="number" class="form-control form-control-sm" [(ngModel)]="srvForm.baseCharge" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Charge Label</label>
+              <input type="text" class="form-control form-control-sm" placeholder="Visit ₹99" [(ngModel)]="srvForm.chargeLabel" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Vector Icon</label>
+              <select class="form-select form-select-sm" [(ngModel)]="srvForm.iconName">
+                @for (ic of VECTOR_ICONS; track ic.name) {
+                  <option [value]="ic.name">{{ ic.label }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Card Color</label>
+              <input type="color" class="form-control form-control-color w-100" [(ngModel)]="srvForm.color" />
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Service Banner Image (Upload / URL)</label>
+              <input type="file" accept="image/*" class="form-control form-control-sm mb-1" (change)="onImageFileSelected($event, 'service')" />
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="srvForm.image" />
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Description</label>
+              <textarea class="form-control form-control-sm" rows="2" [(ngModel)]="srvForm.description"></textarea>
+            </div>
+            <div class="col-12 d-flex gap-4 mt-2">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" [(ngModel)]="srvForm.isEmergencyDefault" />
+                <label class="form-check-label small">Emergency Priority</label>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" [(ngModel)]="srvForm.isActive" />
+                <label class="form-check-label small">Active</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary btn-sm" (click)="showSrvModal = false">Cancel</button>
+          <button class="btn btn-primary btn-sm fw-bold" (click)="saveServiceItem()">Save Service</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

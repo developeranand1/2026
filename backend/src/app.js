@@ -26,6 +26,7 @@ const fieldWorkRoutes = require("./routes/fieldWork.routes");
 const expenseRoutes = require("./routes/expense.routes");
 const orderRoutes = require("./routes/order.routes");
 const serviceBookingRoutes = require("./routes/serviceBooking.routes");
+const storeRoutes = require("./routes/store.routes");
 
 const errorMiddleware = require("./middlewares/error.middleware");
 
@@ -82,6 +83,7 @@ app.use("/api/field-work", fieldWorkRoutes);
 app.use("/api/expenses", expenseRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/services", serviceBookingRoutes);
+app.use("/api/store", storeRoutes);
 
 // Also mount routes on /api/v1 to support v1 endpoints seamlessly
 app.use("/api/v1/auth", authRoutes);
@@ -106,6 +108,7 @@ app.use("/api/v1/field-work", fieldWorkRoutes);
 app.use("/api/v1/expenses", expenseRoutes);
 app.use("/api/v1/orders", orderRoutes);
 app.use("/api/v1/services", serviceBookingRoutes);
+app.use("/api/v1/store", storeRoutes);
 
 app.use(errorMiddleware);
 

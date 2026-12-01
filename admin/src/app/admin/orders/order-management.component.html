@@ -139,7 +139,7 @@
                     class="form-select form-select-sm fw-bold border-0" 
                     [ngClass]="{
                       'bg-warning-subtle text-warning-emphasis': order.status === 'pending',
-                      'bg-info-subtle text-info-emphasis': order.status === 'confirmed',
+                      'bg-info-subtle text-info-emphasis': order.status === 'confirmed' || order.status === 'packed',
                       'bg-primary-subtle text-primary': order.status === 'out_for_delivery',
                       'bg-success-subtle text-success': order.status === 'delivered',
                       'bg-danger-subtle text-danger': order.status === 'cancelled'
@@ -148,6 +148,7 @@
                     (change)="updateStatus(order, order.status)">
                     <option value="pending">Pending</option>
                     <option value="confirmed">Confirmed</option>
+                    <option value="packed">Packed</option>
                     <option value="out_for_delivery">Out for Delivery</option>
                     <option value="delivered">Delivered</option>
                     <option value="cancelled">Cancelled</option>
